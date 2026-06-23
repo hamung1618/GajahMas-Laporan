@@ -1,0 +1,319 @@
+isi dir<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAJAH MAS - Ringkasan Penjualan</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+html,body{height:100%}
+body{background:#f8fafc;color:#1e293b;font-size:13px}
+.sidebar{width:180px;background:#1e3a8a;color:#fff;height:100vh;position:fixed;top:0;left:0;overflow-y:auto;padding:16px 0;z-index:100}
+.sidebar h2{font-size:14px;padding:0 16px 16px;border-bottom:1px solid #111827;margin-bottom:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.menu a{display:block;padding:12px 16px;color:#cbd5e1;text-decoration:none;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;transition:background .2s,color .2s}
+.menu a:hover{background:#111827;color:#fff}
+.submenu a{padding-left:32px;font-size:11px;text-transform:none;letter-spacing:0;font-weight:500}
+.menu a.active{background:#2563eb;color:#fff;border-left:3px solid #60a5fa}
+.submenu a.active{background:#1e40af;color:#fff;border-left:3px solid #3b82f6}
+.container{margin-left:180px;padding:16px;min-height:100vh;display:flex;flex-direction:column}
+.header{background:#1e40af;color:#fff;padding:12px 18px;border-radius:6px;margin-bottom:16px;flex-shrink:0}
+.header h1{font-size:16px;font-weight:600}
+.content{flex:1}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:6px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,0.04);margin-bottom:16px}
+.total-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.total-card{background:#eff6ff;border:1px solid #bfdbfe;padding:16px;border-radius:8px;display:flex;flex-direction:column;min-height:220px}
+.total-card h3{font-size:12px;color:#1e40af;font-weight:700;text-transform:uppercase;margin-bottom:12px;letter-spacing:0.5px}
+.total-card .row{font-size:12px;color:#1e293b;margin-bottom:6px;display:flex;justify-content:space-between}
+.total-card .value{font-size:18px;font-weight:800;color:#1e293b;margin-top:auto;text-align:right}
+.profit{color:#16a34a;font-weight:600}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{padding:6px 14px;border:1px solid #cbd5e1;background:#fff;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer}
+.tab.active{background:#2563eb;color:#fff;border-color:#2563eb}
+.sales-card{border:1px solid #e2e8f0;border-radius:10px;margin-bottom:16px;overflow:hidden;background:#fff;box-shadow:0 1px 10px rgba(15,23,42,0.08)}
+.sales-summary-card{padding:14px 16px;border-radius:8px;border:1px solid #e2e8f0;background:#fff}
+.sales-header{background:#1e40af;color:#fff;padding:12px 16px;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:0.5px}
+.sales-body{padding:16px;display:grid;grid-template-columns:repeat(3,minmax(240px,1fr));gap:16px;align-items:start}
+.sales-summary-card.fitri{background:#eff6ff;border-color:#bfdbfe}
+.sales-summary-card.total-card{background:#e0f2fe;border-color:#7dd3fc}
+.sales-summary-card h4{font-size:14px;color:#1e40af;font-weight:700;text-transform:uppercase;margin-bottom:12px;letter-spacing:0.5px}
+.sales-summary-card .subheading{font-size:11px;color:#475569;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:10px}
+.sales-summary-card .item-row,
+.sales-summary-card .row,
+.sales-summary-card .row.total{display:grid;grid-template-columns:1fr auto;column-gap:18px;align-items:center;font-size:13px;line-height:1.4}
+.sales-summary-card .item-row,
+.sales-summary-card .row{padding:8px 0;border-bottom:1px solid rgba(226,232,240,0.85)}
+.sales-summary-card .item-row:last-child,
+.sales-summary-card .row:last-child{border-bottom:none}
+.sales-summary-card .item-row .label,
+.sales-summary-card .row .label,
+.sales-summary-card .row.total .label{color:#475569;font-weight:600;min-width:0;white-space:normal}
+.sales-summary-card .item-row .value,
+.sales-summary-card .row .value,
+.sales-summary-card .row.total .value{font-weight:700;color:#0f172a;text-align:right;min-width:0}
+.sales-summary-card .row.total{border-top:1px solid #cbd5e1;padding-top:10px;margin-top:10px;font-weight:700;font-size:13px;color:#0f172a}
+.sales-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:16px}
+.sales-table th,.sales-table td{border:1px solid #e2e8f0;padding:10px;text-align:left}
+.sales-table th{background:#f1f5f9;color:#1e293b;font-size:11px;text-transform:uppercase}
+.sales-table td{color:#0f172a}
+.sales-table td.profit{color:#16a34a;font-weight:600}
+.hidden{display:none}
+.upload-section-bottom{margin-top:auto;padding:12px 16px;background:#fff;border-radius:6px;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between}
+.credit{font-size:11px;color:#94a3b8;font-weight:500}
+.status{font-size:11px;color:#16a34a;font-weight:600}
+@media(max-width:1024px){
+  .total-grid{grid-template-columns:1fr}
+  .sales-body{grid-template-columns:1fr}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h2>GAJAH MAS</h2>
+  <div class="menu">
+    <a href="index.html">KAS</a>
+    <a href="#" class="active">PENJUALAN</a>
+    <div class="submenu" style="display:block">
+      <a href="penjualan-ringkasan.html" class="active">Ringkasan</a>
+      <a href="penjualan-data.html">Data Tabel</a>
+    </div>
+    <a href="hutang.html">HUTANG DAGANG</a>
+
+  </div>
+</div>
+
+
+<div class="container">
+  <div class="content">
+    <div class="header">
+      <h1>RINGKASAN PENJUALAN BULAN INI</h1>
+    </div>
+
+    <div class="card">
+      <div class="total-grid">
+        <div class="total-card">
+          <h3>TOTAL BULAN INI</h3>
+          <div class="row"><span>Total Penjualan:</span><span id="totalPenjualan">Rp 0</span></div>
+          <div class="row"><span>Total Cash:</span><span id="totalCash">Rp 0</span></div>
+          <div class="row"><span>Total Tempo:</span><span id="totalTempo">Rp 0</span></div>
+          <div class="row profit"><span>Profit Cash:</span><span id="profitCash">Rp 0</span></div>
+          <div class="row profit"><span>Profit Tempo:</span><span id="profitTempo">Rp 0</span></div>
+          <div class="value" id="totalOmset">Rp 0</div>
+        </div>
+        <div class="total-card">
+          <h3>PENJUALAN MINYAK FITRI</h3>
+          <div class="row"><span>Cash:</span><span id="fitriCash">Rp 0</span></div>
+          <div class="row"><span>Tempo:</span><span id="fitriTempo">Rp 0</span></div>
+          <div class="row profit"><span>Profit Cash:</span><span id="fitriProfitCash">Rp 0</span></div>
+          <div class="row profit"><span>Profit Tempo:</span><span id="fitriProfitTempo">Rp 0</span></div>
+          <div class="value" id="fitriTotal">Rp 0</div>
+        </div>
+        <div class="total-card">
+          <h3>PENJUALAN RUPA RUPA</h3>
+          <div class="row"><span>Cash:</span><span id="rupaCash">Rp 0</span></div>
+          <div class="row"><span>Tempo:</span><span id="rupaTempo">Rp 0</span></div>
+          <div class="row profit"><span>Profit Cash:</span><span id="rupaProfitCash">Rp 0</span></div>
+          <div class="row profit"><span>Profit Tempo:</span><span id="rupaProfitTempo">Rp 0</span></div>
+          <div class="value" id="rupaTotal">Rp 0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('rincian', event)">RINCIAN</button>
+      <button class="tab" onclick="showTab('persales', event)">PER SALES</button>
+    </div>
+
+    <div id="tab-rincian" class=""></div>
+    <div id="tab-persales" class="hidden"></div>
+  </div>
+
+  <div class="upload-section-bottom">
+    <div id="statusText" class="status">Data otomatis dari Data Tabel</div>
+    <div class="credit">GajahMas 2026 by Meta&Hamung</div>
+  </div>
+</div>
+
+<script>
+function formatRupiah(angka){
+  return 'Rp ' + parseFloat(angka||0).toLocaleString('id-ID');
+}
+
+function showTab(tab, event){
+  event.preventDefault();
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-rincian').classList.add('hidden');
+  document.getElementById('tab-persales').classList.add('hidden');
+  document.getElementById('tab-'+tab).classList.remove('hidden');
+  
+  // Refresh data saat tab berubah
+  loadRingkasan();
+}
+
+function loadRingkasan(){
+  const data = JSON.parse(localStorage.getItem('dataPenjualan')) || [];
+  if(data.length === 0){
+    const noDataMsg = '<div class="card"><p style="text-align:center;color:#94a3b8;padding:20px">Belum ada data. Upload dulu di menu Data Tabel</p></div>';
+    document.getElementById('tab-rincian').innerHTML = noDataMsg;
+    document.getElementById('tab-persales').innerHTML = noDataMsg;
+    return;
+  }
+
+  const salesList = [...new Set(data.map(r=>r.Sales))].sort();
+  console.log('Sales List:', salesList);
+  console.log('Total Data:', data.length);
+
+  const totalOmset = data.reduce((sum,r)=>sum+parseFloat(r.Nominal||0),0);
+  const totalCash = data.filter(r=>r['Jenis Pembayaran']==='Cash').reduce((s,r)=>s+parseFloat(r.Nominal||0),0);
+  const totalTempo = data.filter(r=>r['Jenis Pembayaran']==='Tempo').reduce((s,r)=>s+parseFloat(r.Nominal||0),0);
+  const profitCash = data.filter(r=>r['Jenis Pembayaran']==='Cash').reduce((s,r)=>s+parseFloat(r.Profit||0),0);
+  const profitTempo = data.filter(r=>r['Jenis Pembayaran']==='Tempo').reduce((s,r)=>s+parseFloat(r.Profit||0),0);
+
+  document.getElementById('totalPenjualan').textContent = formatRupiah(totalOmset);
+  document.getElementById('totalCash').textContent = formatRupiah(totalCash);
+  document.getElementById('totalTempo').textContent = formatRupiah(totalTempo);
+  document.getElementById('profitCash').textContent = formatRupiah(profitCash);
+  document.getElementById('profitTempo').textContent = formatRupiah(profitTempo);
+  document.getElementById('totalOmset').textContent = formatRupiah(totalOmset);
+
+  const dataFitri = data.filter(r=>r.Produk && r.Produk.toUpperCase().includes('FITRI'));
+  const fitriCash = dataFitri.filter(r=>r['Jenis Pembayaran']==='Cash').reduce((s,r)=>s+parseFloat(r.Nominal||0),0);
+  const fitriTempo = dataFitri.filter(r=>r['Jenis Pembayaran']==='Tempo').reduce((s,r)=>s+parseFloat(r.Nominal||0),0);
+  const fitriProfitCash = dataFitri.filter(r=>r['Jenis Pembayaran']==='Cash').reduce((s,r)=>s+parseFloat(r.Profit||0),0);
+  const fitriProfitTempo = dataFitri.filter(r=>r['Jenis Pembayaran']==='Tempo').reduce((s,r)=>s+parseFloat(r.Profit||0),0);
+  const fitriQtyCash = dataFitri.filter(r=>r['Jenis Pembayaran']==='Cash').reduce((s,r)=>s+parseFloat(r.QTY||0),0);
+  const fitriQtyTempo = dataFitri.filter(r=>r['Jenis Pembayaran']==='Tempo').reduce((s,r)=>s+parseFloat(r.QTY||0),0);
+
+  document.getElementById('fitriCash').textContent = formatRupiah(fitriCash);
+  document.getElementById('fitriTempo').textContent = formatRupiah(fitriTempo);
+  document.getElementById('fitriProfitCash').textContent = formatRupiah(fitriProfitCash);
+  document.getElementById('fitriProfitTempo').textContent = formatRupiah(fitriProfitTempo);
+  document.getElementById('fitriTotal').textContent = formatRupiah(fitriCash + fitriTempo);
+
+  const dataRupa = data.filter(r=>!r.Produk ||!r.Produk.toUpperCase().includes('FITRI'));
+  const rupaCash = dataRupa.filter(r=>r['Jenis Pembayaran']==='Cash').reduce((s,r)=>s+parseFloat(r.Nominal||0),0);
+  const rupaTempo = dataRupa.filter(r=>r['Jenis Pembayaran']==='Tempo').reduce((s,r)=>s+parseFloat(r.Nominal||0),0);
+  const rupaProfitCash = dataRupa.filter(r=>r['Jenis Pembayaran']==='Cash').reduce((s,r)=>s+parseFloat(r.Profit||0),0);
+  const rupaProfitTempo = dataRupa.filter(r=>r['Jenis Pembayaran']==='Tempo').reduce((s,r)=>s+parseFloat(r.Profit||0),0);
+  const rupaQtyCash = dataRupa.filter(r=>r['Jenis Pembayaran']==='Cash').reduce((s,r)=>s+parseFloat(r.QTY||0),0);
+  const rupaQtyTempo = dataRupa.filter(r=>r['Jenis Pembayaran']==='Tempo').reduce((s,r)=>s+parseFloat(r.QTY||0),0);
+
+  document.getElementById('rupaCash').textContent = formatRupiah(rupaCash);
+  document.getElementById('rupaTempo').textContent = formatRupiah(rupaTempo);
+  document.getElementById('rupaProfitCash').textContent = formatRupiah(rupaProfitCash);
+  document.getElementById('rupaProfitTempo').textContent = formatRupiah(rupaProfitTempo);
+  document.getElementById('rupaTotal').textContent = formatRupiah(rupaCash + rupaTempo);
+
+  // TAB RINCIAN - Detail QTY penjualan per kategori
+  let htmlRincian = `
+  <div class="sales-card">
+    <div class="sales-header">QTY PENJUALAN BULAN INI</div>
+    <div class="sales-body">
+      <div class="sales-summary-card fitri">
+        <h4>MINYAK FITRI</h4>
+        <div class="subheading">Rincian per pembayaran</div>
+        <div class="item-row"><span class="label">Qty Cash</span><span class="value">${fitriQtyCash}</span></div>
+        <div class="item-row"><span class="label">Qty Tempo</span><span class="value">${fitriQtyTempo}</span></div>
+        <div class="row total"><span>Total Qty</span><span>${fitriQtyCash + fitriQtyTempo}</span></div>
+      </div>
+      <div class="sales-summary-card">
+        <h4>RUPA RUPA</h4>
+        <div class="subheading">Rincian per pembayaran</div>
+        <div class="item-row"><span class="label">Qty Cash</span><span class="value">${rupaQtyCash}</span></div>
+        <div class="item-row"><span class="label">Qty Tempo</span><span class="value">${rupaQtyTempo}</span></div>
+        <div class="row total"><span>Total Qty</span><span>${rupaQtyCash + rupaQtyTempo}</span></div>
+      </div>
+      <div class="sales-summary-card total-card">
+        <h4>GRAND TOTAL</h4>
+        <div class="subheading">Semua kategori</div>
+        <div class="item-row"><span class="label">Qty Cash</span><span class="value">${fitriQtyCash + rupaQtyCash}</span></div>
+        <div class="item-row"><span class="label">Qty Tempo</span><span class="value">${fitriQtyTempo + rupaQtyTempo}</span></div>
+        <div class="row total"><span>Grand Qty</span><span>${fitriQtyCash + fitriQtyTempo + rupaQtyCash + rupaQtyTempo}</span></div>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById('tab-rincian').innerHTML = htmlRincian;
+
+  let htmlPerSales = '';
+  if(salesList.length === 0){
+    htmlPerSales = '<div class="card"><p style="text-align:center;color:#94a3b8;padding:20px">Tidak ada data sales</p></div>';
+  } else {
+    const summaryRows = [];
+    htmlPerSales += `
+    <div class="sales-card">
+      <div class="sales-header">RINCIAN KINERJA PER SALES</div>
+      <div class="sales-body">
+    `;
+
+    salesList.forEach(sales=>{
+      const dataSales = data.filter(r=>r.Sales===sales);
+      console.log(`Sales: ${sales}, Records: ${dataSales.length}`);
+
+      const cashAll = dataSales.filter(r=>r['Jenis Pembayaran']==='Cash').reduce((s,r)=>s+parseFloat(r.Nominal||0),0);
+      const tempoAll = dataSales.filter(r=>r['Jenis Pembayaran']==='Tempo').reduce((s,r)=>s+parseFloat(r.Nominal||0),0);
+      const profitCashAll = dataSales.filter(r=>r['Jenis Pembayaran']==='Cash').reduce((s,r)=>s+parseFloat(r.Profit||0),0);
+      const profitTempoAll = dataSales.filter(r=>r['Jenis Pembayaran']==='Tempo').reduce((s,r)=>s+parseFloat(r.Profit||0),0);
+      const totalAll = cashAll + tempoAll;
+      const profitAll = profitCashAll + profitTempoAll;
+
+      htmlPerSales += `
+        <div class="sales-summary-card">
+          <h4>${sales}</h4>
+          <div class="row"><span class="label">Penjualan Cash</span><span class="value">${formatRupiah(cashAll)}</span></div>
+          <div class="row"><span class="label">Penjualan Tempo</span><span class="value">${formatRupiah(tempoAll)}</span></div>
+          <div class="row profit"><span class="label">Profit Cash</span><span class="value">${formatRupiah(profitCashAll)}</span></div>
+          <div class="row profit"><span class="label">Profit Tempo</span><span class="value">${formatRupiah(profitTempoAll)}</span></div>
+          <div class="row total"><span>Total Penjualan</span><span>${formatRupiah(totalAll)}</span></div>
+          <div class="row total profit"><span>Total Profit</span><span>${formatRupiah(profitAll)}</span></div>
+        </div>
+      `;
+
+      summaryRows.push({sales,cashAll,profitCashAll,tempoAll,profitTempoAll,totalAll,profitAll});
+    });
+
+    htmlPerSales += `
+      </div>
+    </div>
+    <div class="sales-card">
+      <div class="sales-header">RINCIAN PENJUALAN PER SALES</div>
+      <div class="card" style="margin:0;border:none;box-shadow:none;padding:0;">
+        <table class="sales-table">
+          <thead>
+            <tr>
+              <th>Sales</th>
+              <th>Penjualan Cash</th>
+              <th>Profit Cash</th>
+              <th>Penjualan Tempo</th>
+              <th>Profit Tempo</th>
+              <th>Total Penjualan</th>
+              <th>Total Profit</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${summaryRows.map(row=>`
+              <tr>
+                <td>${row.sales}</td>
+                <td>${formatRupiah(row.cashAll)}</td>
+                <td class="profit">${formatRupiah(row.profitCashAll)}</td>
+                <td>${formatRupiah(row.tempoAll)}</td>
+                <td class="profit">${formatRupiah(row.profitTempoAll)}</td>
+                <td>${formatRupiah(row.totalAll)}</td>
+                <td class="profit">${formatRupiah(row.profitAll)}</td>
+
+              </tr>
+            `).join('')}
+          </tbody>
+
+
+        </table>
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('tab-persales').innerHTML = htmlPerSales;
+}
+
+loadRingkasan();
+</script>
+</body>
+</html>

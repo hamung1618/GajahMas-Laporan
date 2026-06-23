@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laporan Kas - GAJAH MAS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+html,body{height:100%}
+body{background:#f8fafc;color:#1e293b;font-size:13px;display:flex}
+.sidebar{width:180px;background:#1e3a8a;color:#fff;min-height:100vh;padding:16px 0;position:sticky;top:0;flex-shrink:0}
+.sidebar h2{font-size:14px;padding:0 16px 16px;border-bottom:1px solid #334155;margin-bottom:16px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.menu a{display:block;padding:12px 16px;color:#cbd5e1;text-decoration:none;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;transition:background .2s,color .2s}
+.menu a.subitem{padding-left:30px;font-size:11px;letter-spacing:0.4px}
+.menu a:hover{background:#334155;color:#fff}
+.menu a.active{background:#2563eb;color:#fff;border-left:4px solid #60a5fa}
+.menu-label{display:block;padding:12px 16px;color:#cbd5e1;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;opacity:.75;cursor:default}
+.menu-label-inner{display:block;padding:10px 12px;border-radius:6px;background:rgba(37,99,235,0.12);border-left:4px solid #60a5fa;color:#93c5fd;opacity:1}
+
+
+/* Sidebar dropdown untuk PENGELUARAN */
+.menu-group{margin-top:6px;}
+.menu-parent{display:block;padding:12px 16px;color:#cbd5e1;text-decoration:none;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;transition:background .2s,color .2s;cursor:pointer;}
+.menu-children{display:none;}
+.menu-group:hover .menu-children{display:block;}
+.menu-group.open .menu-children{display:block;}
+.menu-children a{display:block;}
+
+.container{flex:1;padding:16px;display:flex;flex-direction:column}
+.header{background:#1e40af;color:#fff;padding:12px 18px;border-radius:6px;margin-bottom:16px}
+.header h1{font-size:16px;font-weight:600}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+.card h3{font-size:12px;color:#1e40af;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px}
+.card.saldo-final{background:#f0fdf4;border-color:#bbf7d0}
+.card.saldo-final h3{color:#15803d}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #e5e7eb;font-size:12px}
+.row:last-child{border-bottom:none}
+.row.total{font-weight:700;color:#1e293b;border-top:2px solid #e2e8f0;padding-top:10px;margin-top:4px}
+.row.total-final{font-weight:700;color:#15803d;border-top:2px solid #bbf7d0;padding-top:10px;margin-top:4px}
+.angka{font-weight:600;min-width:100px;text-align:right}
+.link-detail{font-size:11px;color:#2563eb;text-decoration:none;float:right;font-weight:600}
+.link-detail:hover{text-decoration:underline}
+.subtext{font-size:10px;color:#64748b;margin-top:8px;font-style:italic}
+.input-saldo{display:flex;gap:8px;margin-bottom:12px}
+.input-saldo input{flex:1;padding:6px 8px;border:1px solid #cbd5e1;border-radius:4px;font-size:12px}
+.btn-simpan{padding:6px 12px;background:#2563eb;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:600}
+.btn-simpan:hover{background:#1d4ed8}
+.footer-upload{margin-top:auto;padding:14px 16px;background:#fff;border:1px dashed #cbd5e1;border-radius:8px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h2>GAJAH MAS</h2>
+  <div class="menu">
+    <a href="index.html" class="active">KAS</a>
+    <a href="pemasukan.html">PEMASUKAN</a>
+
+    <div class="menu-group" data-group="pengeluaran">
+      <a href="#" class="menu-parent" aria-expanded="false">PENGELUARAN</a>
+      <div class="menu-children">
+        <a href="pengeluaran_besar.html" class="subitem">PENGELUARAN KAS BESAR</a>
+        <a href="pengeluaran_kecil.html" class="subitem">PENGELUARAN KAS KECIL</a>
+        <a href="pengeluaran_total.html" class="subitem">TOTAL PENGELUARAN (Besar + Kecil)</a>
+      </div>
+    </div>
+
+    <div class="menu-group" data-group="penjualan">
+      <a href="#" class="menu-parent">PENJUALAN</a>
+      <div class="menu-children">
+        <a href="penjualan-ringkasan.html" class="subitem active">RINCIAN</a>
+        <a href="penjualan-data.html" class="subitem">DATA TABEL</a>
+      </div>
+    </div>
+
+
+    <a href="piutang.html">PIUTANG</a>
+    <a href="hutang.html">HUTANG DAGANG</a>
+
+
+  </div>
+</div>
+<div class="container">
+  <div class="header">
+    <h1>LAPORAN KAS <span id="bulanTahun">(Juni 2026)</span></h1>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Saldo Awal</h3>
+      <div class="input-saldo" style="display:none">
+        <input type="number" id="inputSaldoAwal" placeholder="Input Saldo Awal Bulan Ini">
+        <button class="btn-simpan" onclick="simpanSaldoAwal()">Simpan</button>
+      </div>
+      <div class="row"><span>BCA CV Operasional</span><span class="angka" id="bcaOperasional">Rp 0</span></div>
+      <div class="row"><span>BCA CV Escrow</span><span class="angka" id="bcaEscrow">Rp 0</span></div>
+      <div class="row"><span>BCA Lama</span><span class="angka" id="bcaLama">Rp 0</span></div>
+      <div class="row"><span>Brankas</span><span class="angka" id="brankas">Rp 0</span></div>
+      <div class="row total"><span>TOTAL SALDO AWAL</span><span class="angka" id="totalSaldoAwal">Rp 0</span></div>
+    </div>
+
+    <div class="card">
+      <h3>Saldo Akhir</h3>
+      <div class="row"><span>BCA CV Operasional</span><span class="angka" id="bcaOperasionalAkhir">Rp 0</span></div>
+      <div class="row"><span>BCA CV Escrow</span><span class="angka" id="bcaEscrowAkhir">Rp 0</span></div>
+      <div class="row"><span>BCA Lama</span><span class="angka" id="bcaLamaAkhir">Rp 0</span></div>
+      <div class="row"><span>Brankas</span><span class="angka" id="brankasAkhir">Rp 0</span></div>
+      <div class="row total"><span>TOTAL SALDO AKHIR</span><span class="angka" id="totalSaldoAkhir">Rp 0</span></div>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <h3>Total Pemasukan</h3>
+      <div class="row"><span>Dari Penjualan Tunai</span><span class="angka" id="penjualanCash">Rp 0</span></div>
+      <div class="row"><span>Dari Pembayaran Piutang</span><span class="angka" id="pembayaranPiutang">Rp 0</span></div>
+      <div class="row total"><span>TOTAL</span><span class="angka" id="totalPemasukan">Rp 0</span></div>
+    </div>
+
+    <div class="card">
+      <h3>Total Pengeluaran</h3>
+      <div class="row"><span>Pengeluaran Kas Besar</span><span class="angka" id="totalKasBesar">Rp 0</span></div>
+      <div class="row"><span>Pengeluaran Kas Kecil/Harian</span><span class="angka" id="totalKasKecil">Rp 0</span></div>
+      <div class="row total"><span>TOTAL</span><span class="angka" id="totalPengeluaran">Rp 0</span></div>
+    </div>
+
+    <div class="card saldo-final">
+      <h3>Saldo Final</h3>
+      <div class="row"><span>TOTAL PEMASUKAN</span><span class="angka" id="finalPemasukan">Rp 0</span></div>
+      <div class="row"><span>TOTAL PENGELUARAN</span><span class="angka" id="finalPengeluaran">Rp 0</span></div>
+      <div class="row total-final"><span>TOTAL</span><span class="angka" id="saldoFinal">Rp 0</span></div>
+      <div class="subtext">Rumus: Saldo Awal + Masuk - Keluar</div>
+    </div>
+  </div>
+
+  <div class="footer-upload">
+    <input type="file" id="uploadSaldoAwal" accept=".xlsx,.xls" style="display:none" onchange="handleUploadSaldoAwal(event)">
+    <button class="btn-simpan" style="background:#0ea5e9" type="button" onclick="document.getElementById('uploadSaldoAwal').click()">UPLOAD SALDO AWAL</button>
+
+    <input type="file" id="uploadSaldoAkhir" accept=".xlsx,.xls" style="display:none" onchange="handleUploadSaldoAkhir(event)">
+    <button class="btn-simpan" style="background:#22c55e" type="button" onclick="document.getElementById('uploadSaldoAkhir').click()">UPLOAD SALDO AKHIR</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+function formatRupiah(angka){return 'Rp ' + Number(angka||0).toLocaleString('id-ID');}
+function parseExcelMoneyToNumber(val){
+  if(val === null || val === undefined) return 0;
+  if(typeof val === 'number') return Number.isFinite(val) ? val : 0;
+  let s = String(val).trim();
+  if(!s) return 0;
+  s = s.replace(/Rp\s?/gi,'').replace(/\./g,'').replace(/\s/g,'').replace(/,/g,'.');
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+
+function applySaldoAwalByAkun(obj){
+  localStorage.setItem('saldoAwalByAkun', JSON.stringify(obj));
+  localStorage.setItem('saldoAwal', obj.bcaOperasional + obj.bcaEscrow + obj.bcaLama + obj.brankas);
+
+  document.getElementById('bcaOperasional').textContent = formatRupiah(obj.bcaOperasional);
+  document.getElementById('bcaEscrow').textContent = formatRupiah(obj.bcaEscrow);
+  document.getElementById('bcaLama').textContent = formatRupiah(obj.bcaLama);
+  document.getElementById('brankas').textContent = formatRupiah(obj.brankas);
+  document.getElementById('totalSaldoAwal').textContent = formatRupiah(obj.bcaOperasional + obj.bcaEscrow + obj.bcaLama + obj.brankas);
+}
+
+function applySaldoAkhirByAkun(obj){
+  localStorage.setItem('saldoAkhirByAkun', JSON.stringify(obj));
+
+  document.getElementById('bcaOperasionalAkhir').textContent = formatRupiah(obj.bcaOperasional);
+  document.getElementById('bcaEscrowAkhir').textContent = formatRupiah(obj.bcaEscrow);
+  document.getElementById('bcaLamaAkhir').textContent = formatRupiah(obj.bcaLama);
+  document.getElementById('brankasAkhir').textContent = formatRupiah(obj.brankas);
+  document.getElementById('totalSaldoAkhir').textContent = formatRupiah(obj.bcaOperasional + obj.bcaEscrow + obj.bcaLama + obj.brankas);
+}
+
+function normalizeHeaderKey(key){
+  return String(key || '').toLowerCase().replace(/\s+/g, ' ').replace(/[^a-z0-9 ]/g, '').trim();
+}
+
+function parseHeaderLabel(cell){
+  if(cell === undefined || cell === null) return '';
+  return normalizeHeaderKey(cell);
+}
+
+function parseExcelMoneyToNumber(val){
+  if(val === null || val === undefined) return 0;
+  if(typeof val === 'number') return Number.isFinite(val) ? val : 0;
+  let s = String(val).trim();
+  if(!s) return 0;
+  s = s.replace(/Rp/gi,'').replace(/\./g,'').replace(/,/g,'.').replace(/\s+/g,'');
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+
+function buildHeaderMap(rows){
+  if(!rows || rows.length < 2) return null;
+  const headerRow = rows[0];
+  const dataRow = rows[1];
+  const map = {};
+  for(let i = 0; i < headerRow.length; i++){
+    const key = parseHeaderLabel(headerRow[i]);
+    if(key){
+      map[key] = dataRow[i];
+    }
+  }
+  return map;
+}
+
+function searchSheetValue(rows, candidates){
+  const headerMap = buildHeaderMap(rows);
+  if(headerMap){
+    for(const candidate of candidates){
+      const normalizedCandidate = parseHeaderLabel(candidate);
+      for(const key in headerMap){
+        if(key === normalizedCandidate || key.includes(normalizedCandidate) || normalizedCandidate.includes(key)){
+          return headerMap[key];
+        }
+      }
+    }
+  }
+
+  for(let rowIndex = 0; rowIndex < rows.length; rowIndex++){
+    const row = rows[rowIndex];
+    for(let colIndex = 0; colIndex < row.length; colIndex++){
+      const cell = row[colIndex];
+      if(matchCellLabel(cell, candidates)){
+        const rightValue = row[colIndex + 1];
+        if(rightValue !== undefined && String(rightValue).trim() !== '') return rightValue;
+        const belowValue = rows[rowIndex + 1] && rows[rowIndex + 1][colIndex];
+        if(belowValue !== undefined && String(belowValue).trim() !== '') return belowValue;
+      }
+    }
+  }
+  return '';
+}
+
+function readSaldoFromExcel(fileData){
+  const workbook = XLSX.read(fileData, {type:'array'});
+  const sheetNames = workbook.SheetNames;
+  if(!sheetNames || sheetNames.length === 0) return null;
+
+  const loadValuesFromSheet = (sheet) => XLSX.utils.sheet_to_json(sheet, {header:1, defval:''});
+  const findValue = (rows, candidates) => searchSheetValue(rows, candidates);
+
+  for(const sheetName of sheetNames){
+    const sheet = workbook.Sheets[sheetName];
+    const rows = loadValuesFromSheet(sheet);
+    if(!rows || rows.length === 0) continue;
+
+    const bcaOperasional = parseExcelMoneyToNumber(findValue(rows, [
+      'Saldo Bank BCA CV Operasional',
+      'BCA CV Operasional',
+      'Saldo Operasional',
+      'BCA Operasional'
+    ]));
+    const bcaEscrow = parseExcelMoneyToNumber(findValue(rows, [
+      'Saldo Bank BCA CV Escrow',
+      'BCA CV Escrow',
+      'Saldo Escrow',
+      'BCA Escrow'
+    ]));
+    const bcaLama = parseExcelMoneyToNumber(findValue(rows, [
+      'Saldo Bank BCA Lama',
+      'BCA Lama',
+      'Saldo BCA Lama'
+    ]));
+    const brankas = parseExcelMoneyToNumber(findValue(rows, [
+      'Brankas',
+      'Kas Brankas',
+      'Saldo Brankas',
+      'Brankas Total'
+    ]));
+
+    if(bcaOperasional || bcaEscrow || bcaLama || brankas){
+      return {
+        bcaOperasional,
+        bcaEscrow,
+        bcaLama,
+        brankas
+      };
+    }
+  }
+
+  return null;
+}
+
+function handleUploadSaldoAwal(event){
+  const file = event.target.files && event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const obj = readSaldoFromExcel(e.target.result);
+    if(!obj) { alert('Gagal baca data saldo awal (cek format Excel)'); return; }
+    applySaldoAwalByAkun(obj);
+    updateLaporan();
+    alert('✅ Saldo Awal berhasil dimuat dari Excel');
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function handleUploadSaldoAkhir(event){
+  const file = event.target.files && event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const obj = readSaldoFromExcel(e.target.result);
+    if(!obj) { alert('Gagal baca data saldo akhir (cek format Excel)'); return; }
+    applySaldoAkhirByAkun(obj);
+    updateLaporan();
+    alert('✅ Saldo Akhir berhasil dimuat dari Excel');
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function loadStoredState(){
+  const saldoAwalByAkun = JSON.parse(localStorage.getItem('saldoAwalByAkun') || '{}');
+  if(saldoAwalByAkun && Object.keys(saldoAwalByAkun).length){
+    const bcaOperasional = Number(saldoAwalByAkun.bcaOperasional || 0);
+    const bcaEscrow = Number(saldoAwalByAkun.bcaEscrow || 0);
+    const bcaLama = Number(saldoAwalByAkun.bcaLama || 0);
+    const brankas = Number(saldoAwalByAkun.brankas || 0);
+    const total = bcaOperasional + bcaEscrow + bcaLama + brankas;
+    localStorage.setItem('saldoAwal', total);
+    document.getElementById('bcaOperasional').textContent = formatRupiah(bcaOperasional);
+    document.getElementById('bcaEscrow').textContent = formatRupiah(bcaEscrow);
+    document.getElementById('bcaLama').textContent = formatRupiah(bcaLama);
+    document.getElementById('brankas').textContent = formatRupiah(brankas);
+    document.getElementById('totalSaldoAwal').textContent = formatRupiah(total);
+  } else {
+    const saldoAwal = Number(localStorage.getItem('saldoAwal')) || 0;
+    document.getElementById('totalSaldoAwal').textContent = formatRupiah(saldoAwal);
+  }
+
+  const saldoAkhirByAkun = JSON.parse(localStorage.getItem('saldoAkhirByAkun') || '{}');
+  if(saldoAkhirByAkun && Object.keys(saldoAkhirByAkun).length){
+    const bcaOperasional = Number(saldoAkhirByAkun.bcaOperasional || 0);
+    const bcaEscrow = Number(saldoAkhirByAkun.bcaEscrow || 0);
+    const bcaLama = Number(saldoAkhirByAkun.bcaLama || 0);
+    const brankas = Number(saldoAkhirByAkun.brankas || 0);
+    const total = bcaOperasional + bcaEscrow + bcaLama + brankas;
+    localStorage.setItem('saldoAkhir', total);
+    document.getElementById('bcaOperasionalAkhir').textContent = formatRupiah(bcaOperasional);
+    document.getElementById('bcaEscrowAkhir').textContent = formatRupiah(bcaEscrow);
+    document.getElementById('bcaLamaAkhir').textContent = formatRupiah(bcaLama);
+    document.getElementById('brankasAkhir').textContent = formatRupiah(brankas);
+    document.getElementById('totalSaldoAkhir').textContent = formatRupiah(total);
+  } else {
+    const saldoAkhir = Number(localStorage.getItem('saldoAkhir')) || 0;
+    document.getElementById('totalSaldoAkhir').textContent = formatRupiah(saldoAkhir);
+  }
+
+  const kasData = JSON.parse(localStorage.getItem('kasData') || '{}');
+  if(kasData && Object.keys(kasData).length){
+    if(kasData.masukCash !== undefined){
+      localStorage.setItem('masukCash', Number(kasData.masukCash || 0));
+    }
+    if(kasData.masukPiutang !== undefined){
+      localStorage.setItem('masukPiutang', Number(kasData.masukPiutang || 0));
+    }
+    if(kasData.masukCash !== undefined && kasData.masukPiutang !== undefined){
+      const total = Number(kasData.masukCash || 0) + Number(kasData.masukPiutang || 0);
+      localStorage.setItem('totalPemasukan', total);
+    }
+  }
+}
+
+function updateLaporan(){
+  const bulan = new Date().toLocaleDateString('id-ID', {month:'long', year:'numeric'});
+  document.getElementById('bulanTahun').textContent = '(' + bulan + ')';
+
+  const saldoAwal = Number(localStorage.getItem('saldoAwal')) || 0;
+  const kasData = JSON.parse(localStorage.getItem('kasData') || '{}');
+  const masukCash = Number(localStorage.getItem('masukCash')) || Number(kasData.masukCash || 0);
+  const masukPiutang = Number(localStorage.getItem('masukPiutang')) || Number(kasData.masukPiutang || 0);
+  let totalMasuk = Number(localStorage.getItem('totalPemasukan')) || 0;
+  if (!totalMasuk) totalMasuk = masukCash + masukPiutang;
+  const totalKB = (() => {
+    const v = Number(localStorage.getItem('totalKasBesar'));
+    if(Number.isFinite(v) && v) return v;
+    // fallback: jumlahkan credit dari data pengeluaran_besar (lebih konsisten daripada key lain yang mungkin belum dibuat)
+    const raw = localStorage.getItem('gajahmas_pengeluaranBesar');
+    if(!raw) return 0;
+    try {
+      const rows = JSON.parse(raw);
+      if(!Array.isArray(rows)) return 0;
+      return rows.reduce((sum, r) => sum + (Number(r?.credit) || 0), 0);
+    } catch(e){
+      return 0;
+    }
+  })();
+  const totalKK = Number(localStorage.getItem('totalKasKecil')) || 0;
+
+  const saldoAkhir = Number(localStorage.getItem('saldoAkhir')) || 0;
+
+  const totalKeluar = totalKB + totalKK;
+  const finalSaldo = saldoAwal + totalMasuk - totalKeluar;
+
+  document.getElementById('penjualanCash').textContent = formatRupiah(masukCash);
+  document.getElementById('pembayaranPiutang').textContent = formatRupiah(masukPiutang);
+  document.getElementById('totalPemasukan').textContent = formatRupiah(totalMasuk);
+
+  document.getElementById('totalSaldoAwal').textContent = formatRupiah(saldoAwal);
+  document.getElementById('totalSaldoAkhir').textContent = formatRupiah(saldoAkhir);
+
+  document.getElementById('totalKasBesar').textContent = formatRupiah(totalKB);
+  document.getElementById('totalKasKecil').textContent = formatRupiah(totalKK);
+  document.getElementById('totalPengeluaran').textContent = formatRupiah(totalKeluar);
+
+  document.getElementById('finalPemasukan').textContent = formatRupiah(totalMasuk);
+  document.getElementById('finalPengeluaran').textContent = formatRupiah(totalKeluar);
+  document.getElementById('saldoFinal').textContent = formatRupiah(finalSaldo);
+}
+
+// init
+document.querySelectorAll('.menu-group .menu-parent').forEach((parent) => {
+  parent.addEventListener('click', (e) => {
+    e.preventDefault();
+    const group = parent.closest('.menu-group');
+    if(!group) return;
+    group.classList.toggle('open');
+
+    const expanded = group.classList.contains('open');
+    parent.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  });
+});
+
+loadStoredState();
+updateLaporan();
+
+</script>
+</body>
+</html>
+

@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAJAH MAS - Data Penjualan</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+html,body{height:100%}
+body{background:#f8fafc;color:#1e293b;font-size:13px;display:flex}
+.sidebar{width:180px;background:#1e3a8a;color:#fff;min-height:100vh;padding:16px 0;position:sticky;top:0;flex-shrink:0}
+.sidebar h2{font-size:14px;padding:0 16px 16px;border-bottom:1px solid #111827;margin-bottom:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.menu a{display:block;padding:12px 16px;color:#cbd5e1;text-decoration:none;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;transition:background .2s,color .2s}
+.menu a:hover{background:#111827;color:#fff}
+.submenu a{padding-left:32px;font-size:11px;text-transform:none;letter-spacing:0;font-weight:500}
+.menu a.active{background:#2563eb;color:#fff;border-left:3px solid #60a5fa}
+.submenu a.active{background:#1e40af;color:#fff;border-left:3px solid #3b82f6}
+.container{flex:1;padding:16px;display:flex;flex-direction:column;min-height:100vh}
+.header{background:#1e40af;color:#fff;padding:12px 18px;border-radius:6px;margin-bottom:16px;flex-shrink:0}
+.header h1{font-size:16px;font-weight:600}
+.content{flex:1}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:6px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,0.04);margin-bottom:16px}
+.upload-section{display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.upload-btn{background:#2563eb;color:#fff;border:none;padding:6px 14px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600}
+.upload-btn:hover{background:#1d4ed8}
+.btn-edit{background:#f59e0b;color:#fff;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:11px;font-weight:600}
+.btn-hapus{background:#dc2626;color:#fff;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:11px;font-weight:600}
+.filter-section{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.filter-section input,.filter-section select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:4px;font-size:12px}
+.table-wrapper{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#1e40af;color:#fff;padding:8px;text-align:left;font-weight:600;white-space:nowrap}
+td{padding:8px;border-bottom:1px solid #e2e8f0}
+tr:hover{background:#f1f5f9}
+.pagination{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px}
+.pagination button{background:#2563eb;color:#fff;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:11px}
+.pagination button:disabled{background:#cbd5e1;cursor:not-allowed}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center}
+.modal.active{display:flex}
+.modal-content{background:#fff;border-radius:6px;padding:20px;width:90%;max-width:500px;max-height:90vh;overflow-y:auto}
+.modal-content h3{margin-bottom:16px;font-size:14px}
+.modal-content input,.modal-content select{width:100%;padding:6px 8px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:4px;font-size:12px}
+.modal-buttons{display:flex;gap:8px;justify-content:flex-end}
+.upload-section-bottom{margin-top:auto;padding:12px 16px;background:#fff;border-radius:6px;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between}
+.credit{font-size:11px;color:#94a3b8;font-weight:500}
+.status{font-size:11px;color:#16a34a;font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h2>GAJAH MAS</h2>
+  <div class="menu">
+    <a href="index.html">KAS</a>
+    <a href="#" class="active">PENJUALAN</a>
+    <div class="submenu" style="display:block">
+      <a href="penjualan-ringkasan.html">Ringkasan</a>
+      <a href="penjualan-data.html" class="active">Data Tabel</a>
+    </div>
+    <a href="hutang.html">HUTANG DAGANG</a>
+
+
+  </div>
+</div>
+
+<div class="container">
+  <div class="content">
+    <div class="header">
+      <h1>DATA TABEL PENJUALAN</h1>
+    </div>
+
+    <div class="card">
+      <div class="upload-section">
+        <input type="file" id="uploadFile" accept=".xlsx,.xls" style="display:none" onchange="handleUpload(event)">
+        <button class="upload-btn" onclick="document.getElementById('uploadFile').click()">UPLOAD EXCEL</button>
+        <span id="statusUpload" style="font-size:12px;color:#64748b"></span>
+      </div>
+
+      <div class="filter-section">
+        <input type="text" id="filterSearch" placeholder="Cari nama/toko..." onkeyup="renderTable()">
+        <select id="filterSales" onchange="renderTable()">
+          <option value="">Semua Sales</option>
+        </select>
+        <select id="filterProduk" onchange="renderTable()">
+          <option value="">Semua Produk</option>
+        </select>
+        <select id="filterPembayaran" onchange="renderTable()">
+          <option value="">Semua Pembayaran</option>
+          <option value="Cash">Cash</option>
+          <option value="Tempo">Tempo</option>
+        </select>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="tabelPenjualan">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Tanggal</th>
+              <th>Sales</th>
+              <th>Toko</th>
+              <th>Produk</th>
+              <th>QTY</th>
+              <th>Nominal</th>
+              <th>Profit</th>
+              <th>Pembayaran</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyPenjualan"></tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <button id="btnPrev" onclick="prevPage()">Prev</button>
+        <span id="pageInfo">Halaman 1 dari 1</span>
+        <button id="btnNext" onclick="nextPage()">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="upload-section-bottom">
+    <div id="statusText" class="status">Data tersimpan otomatis</div>
+    <div class="credit">GajahMas 2026 by Meta&Hamung</div>
+  </div>
+</div>
+
+<div class="modal" id="modalEdit">
+  <div class="modal-content">
+    <h3>Edit Data</h3>
+    <input type="hidden" id="editIndex">
+    <input type="date" id="editTanggal" placeholder="Tanggal">
+    <input type="text" id="editSales" placeholder="Sales">
+    <input type="text" id="editToko" placeholder="Toko">
+    <input type="text" id="editProduk" placeholder="Produk">
+    <input type="number" id="editQty" placeholder="QTY">
+    <input type="number" id="editNominal" placeholder="Nominal">
+    <input type="number" id="editProfit" placeholder="Profit">
+    <select id="editPembayaran">
+      <option value="Cash">Cash</option>
+      <option value="Tempo">Tempo</option>
+    </select>
+    <div class="modal-buttons">
+      <button class="upload-btn" onclick="simpanEdit()">Simpan</button>
+      <button class="upload-btn" style="background:#64748b" onclick="tutupModal()">Batal</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+let dataPenjualan = [];
+let currentPage = 1;
+const rowsPerPage = 50;
+
+function formatRupiah(angka){
+  return parseFloat(angka||0).toLocaleString('id-ID');
+}
+
+function excelDateToJS(excelDate){
+  if(!excelDate) return '';
+  if(typeof excelDate === 'number'){
+    const date = new Date((excelDate - 25569) * 86400 * 1000);
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  if(typeof excelDate === 'string'){
+    const isoMatch = excelDate.match(/^(\d{4})[-/](\d{2})[-/](\d{2})$/);
+    if(isoMatch){
+      return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+    }
+    const dmyMatch = excelDate.match(/^(\d{2})[-/](\d{2})[-/](\d{2,4})$/);
+    if(dmyMatch){
+      let year = dmyMatch[3];
+      if(year.length === 2){
+        year = '20' + year;
+      }
+      return `${year}-${dmyMatch[2]}-${dmyMatch[1]}`;
+    }
+    const date = new Date(excelDate);
+    if(!isNaN(date)){
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+  }
+  return '';
+}
+
+function formatTanggal(value){
+  if(!value) return '';
+  const isoMatch = value.toString().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(isoMatch){
+    return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1].slice(-2)}`;
+  }
+  const dmyMatch = value.toString().match(/^(\d{2})[-/](\d{2})[-/](\d{2,4})$/);
+  if(dmyMatch){
+    const year = dmyMatch[3].length === 4 ? dmyMatch[3].slice(-2) : dmyMatch[3];
+    return `${dmyMatch[1]}/${dmyMatch[2]}/${year}`;
+  }
+  const date = new Date(value);
+  if(!isNaN(date)){
+    return `${String(date.getDate()).padStart(2,'0')}/${String(date.getMonth()+1).padStart(2,'0')}/${String(date.getFullYear()).slice(-2)}`;
+  }
+  return value;
+}
+
+function toInputDate(value){
+  if(!value) return '';
+  const isoMatch = value.toString().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(isoMatch){
+    return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+  }
+  const dmyMatch = value.toString().match(/^(\d{2})[-/](\d{2})[-/](\d{2,4})$/);
+  if(dmyMatch){
+    let year = dmyMatch[3];
+    if(year.length === 2){
+      year = '20' + year;
+    }
+    return `${year}-${dmyMatch[2]}-${dmyMatch[1]}`;
+  }
+  const date = new Date(value);
+  if(!isNaN(date)){
+    return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+  }
+  return '';
+}
+
+function normalizeKey(key){
+  return (key || '').toString().trim().toLowerCase().replace(/[:\s]+/g, '').replace(/[^a-z0-9]/g, '');
+}
+
+function normalizeRow(row){
+  return Object.keys(row).reduce((acc, key) => {
+    acc[normalizeKey(key)] = row[key];
+    return acc;
+  }, {});
+}
+
+function getField(row, candidates){
+  for(const candidate of candidates){
+    if(row[candidate] !== undefined && row[candidate] !== null && row[candidate] !== ''){
+      return row[candidate];
+    }
+  }
+  const foundKey = Object.keys(row).find(key => {
+    const normalizedKey = normalizeKey(key);
+    return candidates.some(candidate => normalizedKey === candidate || normalizedKey.includes(candidate));
+  });
+  return foundKey ? row[foundKey] : '';
+}
+
+function parseNumberValue(value){
+  if(value === undefined || value === null || value === '') return 0;
+  if(typeof value === 'number') return value;
+  const text = value.toString().trim().replace(/\s+/g, '').replace(/\./g, '').replace(/,/g, '.');
+  const match = text.match(/-?\d+(?:\.\d+)?/);
+  return match ? parseFloat(match[0]) : 0;
+}
+
+function normalizeFieldValue(rawRow, normalizedRow, candidates){
+  const normalizedValue = getField(normalizedRow, candidates);
+  if(normalizedValue !== '') return normalizedValue;
+  const rawKey = Object.keys(rawRow).find(key => {
+    const normalizedKey = normalizeKey(key);
+    return candidates.some(candidate => normalizedKey === candidate || normalizedKey.includes(candidate));
+  });
+  return rawKey ? rawRow[rawKey] : '';
+}
+
+function getFieldFromRow(rawRow, normalizedRow, candidates){
+  return normalizeFieldValue(rawRow, normalizedRow, candidates);
+}
+
+function handleUpload(event){
+  const file = event.target.files[0];
+  if(!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const data = new Uint8Array(e.target.result);
+    const workbook = XLSX.read(data, {type: 'array'});
+    const sheetName = workbook.SheetNames[0];
+    const worksheet = workbook.Sheets[sheetName];
+    const json = XLSX.utils.sheet_to_json(worksheet);
+
+    dataPenjualan = json.map(rawRow => {
+      const r = normalizeRow(rawRow);
+      return {
+        Tanggal: excelDateToJS(getFieldFromRow(rawRow, r, ['tanggal', 'date']) || ''),
+        Sales: getFieldFromRow(rawRow, r, ['sales', 'salesname', 'salesperson', 'namasales']) || '',
+        Toko: getFieldFromRow(rawRow, r, ['toko', 'store', 'outlet']) || '',
+        Produk: getFieldFromRow(rawRow, r, ['produk', 'product']) || '',
+        QTY: parseNumberValue(getFieldFromRow(rawRow, r, ['qty', 'quantity', 'jml', 'jumlah', 'pcs']) || 0),
+        Nominal: parseNumberValue(getFieldFromRow(rawRow, r, ['nominal', 'amount', 'total', 'harga']) || 0),
+        Profit: parseNumberValue(getFieldFromRow(rawRow, r, ['profit', 'margin']) || 0),
+        'Jenis Pembayaran': getFieldFromRow(rawRow, r, ['jenispembayaran', 'pembayaran', 'paymenttype']) || 'Cash'
+      };
+    });
+
+    localStorage.setItem('dataPenjualan', JSON.stringify(dataPenjualan));
+    document.getElementById('statusUpload').textContent = 'Upload berhasil: ' + dataPenjualan.length + ' data';
+    loadFilters();
+    renderTable();
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function loadFilters(){
+  const salesList = [...new Set(dataPenjualan.map(r=>r.Sales))].sort();
+  const produkList = [...new Set(dataPenjualan.map(r=>r.Produk))].sort();
+
+  const selectSales = document.getElementById('filterSales');
+  selectSales.innerHTML = '<option value="">Semua Sales</option>' + salesList.map(s=>`<option value="${s}">${s}</option>`).join('');
+
+  const selectProduk = document.getElementById('filterProduk');
+  selectProduk.innerHTML = '<option value="">Semua Produk</option>' + produkList.map(p=>`<option value="${p}">${p}</option>`).join('');
+}
+
+function renderTable(){
+  const search = document.getElementById('filterSearch').value.toLowerCase();
+  const filterSales = document.getElementById('filterSales').value;
+  const filterProduk = document.getElementById('filterProduk').value;
+  const filterPembayaran = document.getElementById('filterPembayaran').value;
+
+  let filtered = dataPenjualan.filter(r=>{
+    return (r.Toko.toLowerCase().includes(search) || r.Sales.toLowerCase().includes(search)) &&
+           (filterSales === '' || r.Sales === filterSales) &&
+           (filterProduk === '' || r.Produk === filterProduk) &&
+           (filterPembayaran === '' || r['Jenis Pembayaran'] === filterPembayaran);
+  });
+
+  const totalPages = Math.ceil(filtered.length / rowsPerPage);
+  if(currentPage > totalPages) currentPage = 1;
+
+  const start = (currentPage - 1) * rowsPerPage;
+  const end = start + rowsPerPage;
+  const pageData = filtered.slice(start, end);
+
+  let html = '';
+  pageData.forEach((r, idx)=>{
+    const no = start + idx + 1;
+    html += `<tr>
+      <td>${no}</td>
+      <td>${formatTanggal(r.Tanggal)}</td>
+      <td>${r.Sales}</td>
+      <td>${r.Toko}</td>
+      <td>${r.Produk}</td>
+      <td>${r.QTY}</td>
+      <td>${formatRupiah(r.Nominal)}</td>
+      <td>${formatRupiah(r.Profit)}</td>
+      <td>${r['Jenis Pembayaran']}</td>
+      <td>
+        <button class="btn-edit" onclick="bukaEdit(${dataPenjualan.indexOf(r)})">Edit</button>
+        <button class="btn-hapus" onclick="hapusData(${dataPenjualan.indexOf(r)})">Hapus</button>
+      </td>
+    </tr>`;
+  });
+
+  document.getElementById('tbodyPenjualan').innerHTML = html;
+  document.getElementById('pageInfo').textContent = `Halaman ${currentPage} dari ${totalPages || 1}`;
+  document.getElementById('btnPrev').disabled = currentPage === 1;
+  document.getElementById('btnNext').disabled = currentPage === totalPages || totalPages === 0;
+}
+
+function prevPage(){
+  if(currentPage > 1){
+    currentPage--;
+    renderTable();
+  }
+}
+
+function nextPage(){
+  currentPage++;
+  renderTable();
+}
+
+function bukaEdit(index){
+  const r = dataPenjualan[index];
+  document.getElementById('editIndex').value = index;
+  document.getElementById('editTanggal').value = toInputDate(r.Tanggal);
+  document.getElementById('editSales').value = r.Sales;
+  document.getElementById('editToko').value = r.Toko;
+  document.getElementById('editProduk').value = r.Produk;
+  document.getElementById('editQty').value = r.QTY;
+  document.getElementById('editNominal').value = r.Nominal;
+  document.getElementById('editProfit').value = r.Profit;
+  document.getElementById('editPembayaran').value = r['Jenis Pembayaran'];
+  document.getElementById('modalEdit').classList.add('active');
+}
+
+function tutupModal(){
+  document.getElementById('modalEdit').classList.remove('active');
+}
+
+function simpanEdit(){
+  const index = document.getElementById('editIndex').value;
+  dataPenjualan[index] = {
+    Tanggal: document.getElementById('editTanggal').value,
+    Sales: document.getElementById('editSales').value,
+    Toko: document.getElementById('editToko').value,
+    Produk: document.getElementById('editProduk').value,
+    QTY: parseFloat(document.getElementById('editQty').value),
+    Nominal: parseFloat(document.getElementById('editNominal').value),
+    Profit: parseFloat(document.getElementById('editProfit').value),
+    'Jenis Pembayaran': document.getElementById('editPembayaran').value
+  };
+  localStorage.setItem('dataPenjualan', JSON.stringify(dataPenjualan));
+  tutupModal();
+  renderTable();
+}
+
+function hapusData(index){
+  if(confirm('Hapus data ini?')){
+    dataPenjualan.splice(index, 1);
+    localStorage.setItem('dataPenjualan', JSON.stringify(dataPenjualan));
+    renderTable();
+  }
+}
+
+const saved = localStorage.getItem('dataPenjualan');
+if(saved){
+  dataPenjualan = JSON.parse(saved);
+  loadFilters();
+  renderTable();
+}
+</script>
+</body>
+</html>

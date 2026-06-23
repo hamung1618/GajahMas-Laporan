@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hutang Dagang - GAJAH MAS</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+html,body{height:100%}
+body{background:#f8fafc;color:#1e293b;font-size:13px;display:flex}
+.sidebar{width:180px;background:#1e3a8a;color:#fff;min-height:100vh;padding:16px 0;position:sticky;top:0;flex-shrink:0}
+.sidebar h2{font-size:14px;padding:0 16px 16px;border-bottom:1px solid #111827;margin-bottom:16px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.menu a{display:block;padding:12px 16px;color:#cbd5e1;text-decoration:none;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;transition:background .2s,color .2s}
+.menu a:hover{background:#111827;color:#fff}
+.menu a.active{background:#2563eb;color:#fff;border-left:3px solid #60a5fa}
+.container{flex:1;padding:16px;display:flex;flex-direction:column;min-height:100vh}
+.content{flex:1}
+.header{background:#1e40af;color:#fff;padding:12px 18px;border-radius:6px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.header h1{font-size:16px;font-weight:600}
+.back-btn{background:#fff;color:#1e40af;padding:6px 12px;border-radius:5px;text-decoration:none;font-weight:600;font-size:12px}
+.back-btn:hover{background:#e0e7ff}
+
+.summary-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.summary-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+.summary-card h3{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;font-weight:600}
+.summary-card.angka{font-size:18px;font-weight:700}
+.card-tagihan.angka{color:#1e40af}
+.card-lunas.angka{color:#15803d}
+.card-belum.angka{color:#dc2626}
+.card-bulan-depan.angka{color:#64748b}
+.subtext{font-size:10px;color:#64748b;margin-top:4px}
+
+.filter-bar{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:12px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.filter-bar label{font-size:12px;font-weight:600;color:#475569}
+.filter-bar select,input[type=date]{padding:6px 10px;border:1px solid #cbd5e1;border-radius:5px;font-size:12px}
+.btn-reset{padding:6px 12px;background:#64748b;color:#fff;border:none;border-radius:5px;cursor:pointer;font-size:12px;font-weight:600}
+.btn-reset:hover{background:#475569}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h2>GAJAH MAS</h2>
+  <div class="menu">
+    <a href="index.html">KAS</a>
+    <a href="hutang.html" class="active">HUTANG DAGANG</a>
+
+
+  </div>
+
+
+</div>
+
+<div class="container">
+  <div class="content">
+    <div class="header">
+      <h1>HUTANG DAGANG</h1>
+      <a href="index.html" class="back-btn">← Kembali ke Kas</a>
+    </div>
+
+    <div class="summary-cards">
+      <div class="summary-card card-tagihan">
+        <h3>Total Tagihan Bulan Ini</h3>
+        <div class="angka" id="totalTagihanBulan">Rp 0</div>
+        <div class="subtext" id="subTagihanBulan">-</div>
+      </div>
+      <div class="summary-card card-lunas">
+        <h3>Sudah Terbayar</h3>
+        <div class="angka" id="totalLunas">Rp 0</div>
+        <div class="subtext">Status Lunas</div>
+      </div>
+      <div class="summary-card card-belum">
+        <h3>Belum Terbayar Bulan Ini</h3>
+        <div class="angka" id="totalBelumBulan">Rp 0</div>
+        <div class="subtext" id="subBelumBulan">-</div>
+      </div>
+      <div class="summary-card card-bulan-depan">
+        <h3>Tagihan Bulan Depan</h3>
+        <div class="angka" id="totalBulanDepan">Rp 0</div>
+        <div class="subtext" id="subBulanDepan">-</div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <label>Filter:</label>
+      <select id="filterSupplier"><option value="">Semua Supplier</option></select>
+      <select id="filterStatus"><option value="">Semua Status</option><option value="Lunas">Lunas</option><option value="Belum Bayar">Belum Bayar</option></select>
+      <input type="date" id="filterMulai" placeholder="Jatuh Tempo Dari">
+      <input type="date" id="filterSampai" placeholder="Sampai">
+      <button class="btn-reset" onclick="resetFilter()">Reset</button>
+    </div>
+    <!-- PART 2 LANJUTAN -->
+<style>
+.table-wrapper{background:#fff;border:1px solid #e5e7eb;border-radius:8px;overflow-x:auto;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:900px}
+thead{background:#f1f5f9}
+th{padding:12px;text-align:left;font-weight:700;color:#475569;border-bottom:2px solid #e2e8f0;text-transform:uppercase;font-size:11px;letter-spacing:0.5px;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #f1f5f9;white-space:nowrap}
+tr:hover{background:#f8fafc}
+td.angka{text-align:right;font-weight:600}
+td.center{text-align:center}
+.badge-status{padding:4px 8px;border-radius:4px;font-size:10px;font-weight:700;text-transform:uppercase;display:inline-block}
+.badge-lunas{background:#d1fae5;color:#065f46}
+.badge-belum{background:#fee2e2;color:#b91c1c;animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{background:#fee2e2}50%{background:#fecaca}}
+tr.urgent{background:#fef2f2;border-left:3px solid #dc2626}
+.icon-warning{color:#f59e0b;font-weight:700;margin-right:4px}
+.btn-aksi{padding:4px 8px;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:600;margin:0 2px}
+.btn-edit{background:#2563eb;color:#fff}
+.btn-edit:hover{background:#1d4ed8}
+.btn-hapus{background:#dc2626;color:#fff}
+.btn-hapus:hover{background:#b91c1c}
+
+.footer-upload{margin-top:auto;padding:12px 16px;background:#fff;border:2px dashed #cbd5e1;border-radius:8px;text-align:center}
+.footer-upload input{display:none}
+.upload-btn{display:inline-block;padding:8px 16px;background:#2563eb;color:#fff;border-radius:6px;cursor:pointer;font-weight:600;font-size:12px}
+.upload-btn:hover{background:#1d4ed8}
+.info-text{font-size:10px;color:#64748b;margin-top:6px}
+</style>
+
+    <div class="table-wrapper">
+      <table id="tabelHutang">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Supplier</th>
+            <th>No Invoice</th>
+            <th>Tgl Invoice</th>
+            <th>Jatuh Tempo</th>
+            <th>Nominal</th>
+            <th>Status</th>
+            <th>Keterangan</th>
+            <th class="center">Edit</th>
+            <th class="center">Hapus</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyHutang"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer-upload">
+    <label for="uploadExcel" class="upload-btn">📁 Upload Excel Hutang</label>
+    <input type="file" id="uploadExcel" accept=".xlsx,.xls,.csv">
+    <div class="info-text">Format: Supplier, No Invoice, Tgl Invoice, Jatuh Tempo, Nominal, Status, Keterangan</div>
+  </div>
+</div>
+
+<script>
+let dataHutang = [];
+let dataFilter = [];
+const STORAGE_KEY_HUTANG = 'hutangDataRows_v1';
+
+
+function formatRupiah(angka){
+  return 'Rp ' + Number(angka||0).toLocaleString('id-ID');
+}
+
+function bersihinNominal(str){
+  if(!str) return 0;
+  str = str.toString().replace(/Rp/gi,'').replace(/\./g,'').replace(/,/g,'').trim();
+  return Number(str) || 0;
+}
+
+function formatTanggal(tgl){
+  if(!tgl) return '-';
+
+  // jika Excel sudah dibaca sebagai Date (atau ada metadata Date), normalisasi
+  if(tgl instanceof Date) {
+    const d = String(tgl.getDate()).padStart(2,'0');
+    const m = String(tgl.getMonth()+1).padStart(2,'0');
+    const y = tgl.getFullYear();
+    return `${d}-${m}-${y}`;
+  }
+
+  tgl = tgl.toString().trim();
+
+  // dd/mm/yy atau dd/mm/yyyy
+  if(tgl.includes('/')){
+    const p = tgl.split('/');
+    if(p.length===3){
+      const dd = p[0];
+      const mm = p[1];
+      let yyyy = p[2];
+      if(String(yyyy).length===2) {
+        // 2 digit year -> 20xx (cukup untuk kebutuhan sederhana)
+        yyyy = '20' + yyyy;
+      }
+      return `${dd.padStart(2,'0')}-${mm.padStart(2,'0')}-${yyyy}`;
+    }
+  }
+
+  return tgl;
+}
+
+
+function tanggalKeISO(tgl){
+  if(!tgl) return '';
+
+  if(tgl instanceof Date) {
+    const iso = tgl.toISOString().slice(0,10); // yyyy-mm-dd
+    return iso;
+  }
+
+  tgl = tgl.toString().trim();
+
+  // dd/mm/yy atau dd/mm/yyyy -> yyyy-mm-dd
+  if(tgl.includes('/')){
+    const p = tgl.split('/');
+    if(p.length===3){
+      const dd = p[0];
+      const mm = p[1];
+      let yyyy = p[2];
+      if(String(yyyy).length===2) {
+        yyyy = '20' + yyyy;
+      }
+      return `${yyyy}-${dd.padStart(2,'0')}-${mm.padStart(2,'0')}`;
+    }
+  }
+
+  return tgl;
+}
+
+
+function ambilBulanTahun(tgl){
+  const iso = tanggalKeISO(tgl);
+  return iso.substring(0,7);
+}
+
+function saveHutangToStorage(){
+  try{
+    localStorage.setItem(STORAGE_KEY_HUTANG, JSON.stringify(dataHutang || []));
+  }catch(e){
+    console.error('Gagal simpan hutang ke localStorage', e);
+  }
+}
+
+function loadHutangFromStorage(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY_HUTANG);
+    if(!raw) return;
+    const parsed = JSON.parse(raw);
+    if(!Array.isArray(parsed)) return;
+
+    dataHutang = parsed;
+    dataFilter = [...dataHutang];
+
+    // rebuild dropdown supplier
+    const suppliers = [...new Set(dataHutang.map(r=>r.supplier).filter(Boolean))].sort();
+    const sel = document.getElementById('filterSupplier');
+    sel.innerHTML = '<option value="">Semua Supplier</option>' + suppliers.map(s=>`<option value="${s}">${s}</option>`).join('');
+
+    renderTabel();
+  }catch(e){
+    console.error('Gagal load hutang dari localStorage', e);
+  }
+}
+
+function renderTabel(){
+  const tbody = document.getElementById('tbodyHutang');
+  tbody.innerHTML = '';
+
+
+  const bulanIni = new Date().getFullYear() + '-' + String(new Date().getMonth()+1).padStart(2,'0');
+  const bulanDepan = new Date(new Date().getFullYear(), new Date().getMonth()+1, 1).toISOString().substring(0,7);
+
+  let totalTagihanBulan = 0, totalLunas = 0, totalBelumBulan = 0, totalBulanDepan = 0;
+  let countTagihanBulan = 0, countBelumBulan = 0, countBulanDepan = 0;
+
+  dataFilter.forEach((row, i) => {
+    const bulanInvoice = ambilBulanTahun(row.tglInvoice);
+    const bulanJatuhTempo = ambilBulanTahun(row.jatuhTempo);
+    const status = row.status && row.status.toLowerCase().includes('lunas')? 'Lunas' : 'Belum Bayar';
+
+    if(bulanInvoice === bulanIni) {
+      totalTagihanBulan += row.nominal;
+      countTagihanBulan++;
+    }
+    if(status === 'Lunas') totalLunas += row.nominal;
+    if(bulanInvoice === bulanIni && status === 'Belum Bayar') {
+      totalBelumBulan += row.nominal;
+      countBelumBulan++;
+    }
+    if(bulanJatuhTempo === bulanDepan) {
+      totalBulanDepan += row.nominal;
+      countBulanDepan++;
+    }
+
+    const isUrgent = status === 'Belum Bayar' && bulanJatuhTempo === bulanIni;
+    const tr = document.createElement('tr');
+    if(isUrgent) tr.classList.add('urgent');
+
+    const noText = isUrgent? `<span class="icon-warning">⚠️</span>${i+1}` : i+1;
+    const jatuhTempoText = formatTanggal(row.jatuhTempo) + (isUrgent? '<br><span style="color:#dc2626;font-size:10px">Jatuh Tempo Bulan Ini</span>' : '');
+
+    tr.innerHTML = `
+      <td class="center">${noText}</td>
+      <td>${row.supplier}</td>
+      <td>${row.noInvoice}</td>
+      <td>${formatTanggal(row.tglInvoice)}</td>
+      <td>${jatuhTempoText}</td>
+      <td class="angka">${formatRupiah(row.nominal)}</td>
+      <td><span class="badge-status ${status==='Lunas'?'badge-lunas':'badge-belum'}">${status}</span></td>
+      <td>${row.keterangan||'-'}</td>
+      <td class="center"><button class="btn-aksi btn-edit" onclick="editRow(${i})">✏️</button></td>
+      <td class="center"><button class="btn-aksi btn-hapus" onclick="hapusRow(${i})">🗑️</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('totalTagihanBulan').textContent = formatRupiah(totalTagihanBulan);
+  document.getElementById('subTagihanBulan').textContent = `${bulanIni} - ${countTagihanBulan} invoice`;
+  document.getElementById('totalLunas').textContent = formatRupiah(totalLunas);
+  document.getElementById('totalBelumBulan').textContent = formatRupiah(totalBelumBulan);
+  document.getElementById('subBelumBulan').textContent = `${bulanIni} - ${countBelumBulan} invoice`;
+  document.getElementById('totalBulanDepan').textContent = formatRupiah(totalBulanDepan);
+  document.getElementById('subBulanDepan').textContent = `${bulanDepan} - ${countBulanDepan} invoice`;
+}
+
+function applyFilter(){
+  const sup = document.getElementById('filterSupplier').value;
+  const stat = document.getElementById('filterStatus').value;
+  const mulai = document.getElementById('filterMulai').value;
+  const sampai = document.getElementById('filterSampai').value;
+
+  dataFilter = dataHutang.filter(row => {
+    const status = row.status && row.status.toLowerCase().includes('lunas')? 'Lunas' : 'Belum Bayar';
+    const tglISO = tanggalKeISO(row.jatuhTempo);
+    if(sup && row.supplier!== sup) return false;
+    if(stat && status!== stat) return false;
+    if(mulai && tglISO < mulai) return false;
+    if(sampai && tglISO > sampai) return false;
+    return true;
+  });
+  renderTabel();
+}
+
+function resetFilter(){
+  document.getElementById('filterSupplier').value = '';
+  document.getElementById('filterStatus').value = '';
+  document.getElementById('filterMulai').value = '';
+  document.getElementById('filterSampai').value = '';
+  dataFilter = [...dataHutang];
+  renderTabel();
+}
+
+function hapusRow(idx){
+  if(confirm('Yakin hapus data invoice '+dataFilter[idx].noInvoice+'?')){
+    const row = dataFilter[idx];
+    dataHutang = dataHutang.filter(r => r!== row);
+    saveHutangToStorage();
+    applyFilter();
+  }
+}
+
+
+function editRow(idx){
+  alert('Fitur edit inline akan ditambah. Sementara hapus lalu upload ulang datanya mas.');
+}
+
+document.getElementById('uploadExcel').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(evt){
+    const wb = XLSX.read(evt.target.result, {type:'array', cellDates: true});
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+    const json = XLSX.utils.sheet_to_json(sheet, {defval:''});
+
+
+    dataHutang = json.map(r => ({
+      supplier: r['Nama Supplier'] || r.Supplier || '',
+      noInvoice: r['No Invoice'] || '',
+      tglInvoice: r['Tgl Invoice'] || r['Tanggal Invoice'] || '',
+      jatuhTempo: r['Jatuh Tempo'] || '',
+      nominal: bersihinNominal(r.Nominal || r['Nominal Rp']),
+      status: r.Status || '',
+      keterangan: r.Keterangan || ''
+    })).filter(r => r.supplier && r.nominal > 0);
+
+    const suppliers = [...new Set(dataHutang.map(r=>r.supplier))].sort();
+    const sel = document.getElementById('filterSupplier');
+    sel.innerHTML = '<option value="">Semua Supplier</option>' + suppliers.map(s=>`<option value="${s}">${s}</option>`).join('');
+
+    dataFilter = [...dataHutang];
+    saveHutangToStorage();
+    renderTabel();
+    alert('✅ Data hutang berhasil dimuat. Total '+dataHutang.length+' invoice');
+  };
+  reader.readAsArrayBuffer(file);
+});
+
+
+document.getElementById('filterSupplier').addEventListener('change', applyFilter);
+document.getElementById('filterStatus').addEventListener('change', applyFilter);
+document.getElementById('filterMulai').addEventListener('change', applyFilter);
+document.getElementById('filterSampai').addEventListener('change', applyFilter);
+
+// load dari storage agar tabel tidak hilang setelah refresh
+window.addEventListener('DOMContentLoaded', () => {
+  // isi dropdown supplier default
+  const sel = document.getElementById('filterSupplier');
+  sel.innerHTML = '<option value="">Semua Supplier</option>';
+  loadHutangFromStorage();
+  // kalau belum ada data, pastikan tampil kosong
+  if(!dataHutang.length){
+    dataFilter = [];
+    renderTabel();
+  }
+
+  // pastikan angka ringkasan tetap 0 saat belum ada data
+  // (renderTabel sudah menghitung berdasarkan dataFilter)
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modul Ringkasan Uang Masuk - Gajah Mas</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex">
+
+    <!-- SIDEBAR -->
+    <aside class="w-60 bg-[#1e3a8a] text-white flex flex-col fixed h-full">
+        <div class="p-5 border-b border-slate-700">
+            <h1 class="text-base font-bold">GAJAH MAS</h1>
+        </div>
+        <nav class="flex-1 p-3 space-y-2">
+            <a href="index.html" class="block px-4 py-3 rounded text-sm font-semibold text-slate-200 hover:bg-slate-700 transition">Dashboard</a>
+            <a href="pemasukan.html" class="block px-4 py-3 rounded text-sm font-semibold text-white bg-[#2563eb]">Pemasukan</a>
+
+        </nav>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <div class="ml-60 flex-1 flex flex-col">
+        <div class="max-w-7xl w-full mx-auto p-4 space-y-3 flex-1">
+
+            <!-- HEADER -->
+            <div class="bg-[#1e40af] text-white p-3 rounded-2xl shadow-sm">
+                <h2 id="banner-title" class="text-[11px] font-semibold tracking-wide uppercase">LAPORAN RINGKASAN UANG MASUK (JUNI 2026)</h2>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
+                <div class="bg-white border-slate-200 p-3 rounded-2xl shadow-sm flex flex-col justify-between">
+                    <div class="space-y-2">
+                        <h3 class="text-[10px] font-semibold text-slate-700 uppercase tracking-wide border-b border-slate-100 pb-2">Total Pemasukan Piutang</h3>
+                        <div class="flex justify-between text-[11px] leading-tight">
+                            <span class="text-[10px] text-slate-600">Dari Kolektor / Tempo</span>
+                            <span id="card-piutang" class="text-[12px] font-semibold text-slate-900">Rp 0</span>
+                        </div>
+                    </div>
+                    <div class="border-t border-gray-100 mt-4 pt-2 flex justify-between items-center font-semibold text-[10px] text-slate-700">
+                        <span class="text-[10px]">Total Piutang</span>
+                        <span id="footer-piutang" class="text-[12px] font-semibold text-slate-900">Rp 0</span>
+                    </div>
+                </div>
+
+                <div class="bg-white border-slate-200 p-3 rounded-2xl shadow-sm flex flex-col justify-between min-h-[150px]">
+                    <div class="space-y-2">
+                        <h3 class="text-[10px] font-semibold text-slate-700 uppercase tracking-wide border-b border-slate-100 pb-2">Total Penjualan Tunai</h3>
+                        <div class="flex justify-between text-[11px] leading-tight">
+                            <span class="text-[10px] text-slate-600">Dari Penjualan Langsung</span>
+                            <span id="card-tunai" class="text-[12px] font-semibold text-slate-900">Rp 0</span>
+                        </div>
+                    </div>
+                    <div class="border-t border-gray-100 mt-4 pt-2 flex justify-between items-center font-semibold text-[10px] text-slate-700">
+                        <span class="text-[10px]">Total Tunai</span>
+                        <span id="footer-tunai" class="text-[12px] font-semibold text-slate-900">Rp 0</span>
+                    </div>
+                </div>
+
+                <div class="bg-white border-slate-200 p-3 rounded-2xl shadow-sm flex flex-col justify-between">
+                    <div class="space-y-2">
+                        <h3 class="text-[10px] font-semibold text-slate-700 uppercase tracking-wide border-b border-slate-100 pb-2">Total Akumulasi</h3>
+                        <div class="flex justify-between text-[10px] text-slate-600"><span>Total Piutang</span><span id="akm-piutang" class="font-medium text-slate-900">Rp 0</span></div>
+                        <div class="flex justify-between text-[10px] text-slate-600"><span>Total Penjualan Tunai</span><span id="akm-tunai" class="font-medium text-slate-900">Rp 0</span></div>
+                    </div>
+                    <div class="border-t border-slate-200 mt-3 pt-2">
+                        <div class="flex justify-between items-center font-semibold">
+                            <span class="text-[10px] text-[#2563eb] uppercase">Total Uang Masuk</span>
+                            <span id="grand-total" class="text-[13px] font-bold text-[#2563eb]">Rp 0</span>
+                        </div>
+                        <p class="text-[10px] text-slate-500 mt-1 italic">Total Piutang + Penjualan Tunai</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white border-slate-200 rounded-3xl shadow-sm overflow-hidden">
+                <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div>
+                        <h3 class="font-semibold text-slate-800 text-[12px] tracking-wide">Data Ringkasan Harian Per Sheet (Tanggal)</h3>
+                        <p class="text-[10px] text-slate-500 mt-1">Filter berdasarkan tanggal sheet yang tersedia.</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+                        <div class="flex items-center gap-2 text-[11px] text-slate-600">
+                            <label for="filterDari" class="font-semibold">Dari</label>
+                            <input id="filterDari" type="date" class="border border-slate-300 rounded px-2 py-1 text-[11px]" />
+                        </div>
+                        <div class="flex items-center gap-2 text-[11px] text-slate-600">
+                            <label for="filterSampai" class="font-semibold">Sampai</label>
+                            <input id="filterSampai" type="date" class="border border-slate-300 rounded px-2 py-1 text-[11px]" />
+                        </div>
+                        <button id="applyFilter" class="bg-slate-100 text-slate-700 text-[11px] font-semibold px-3 py-2 rounded border border-slate-300 hover:bg-slate-200 transition">Terapkan</button>
+                        <button id="resetFilter" class="bg-slate-100 text-slate-700 text-[11px] font-semibold px-3 py-2 rounded border border-slate-300 hover:bg-slate-200 transition">Reset</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50 text-gray-500 uppercase tracking-wider border-b border-gray-200 font-bold text-[11px]">
+                                <th class="p-2 text-center w-14 border-r border-gray-200">NO</th>
+                                <th class="p-2 border-r border-gray-200">TGL (NAMA SHEET)</th>
+                                <th class="p-2 text-right border-r border-slate-200 text-slate-600">TOTAL PEMASUKAN PIUTANG</th>
+                                <th class="p-2 text-right border-r border-slate-200 text-slate-600">TOTAL PENJUALAN TUNAI</th>
+                                <th class="p-2 text-right font-semibold text-slate-800">TOTAL SEMUA</th>
+                            </tr>
+                        </thead>
+                        <tbody id="data-rows" class="divide-y divide-gray-200 text-xs text-gray-700">
+                            <tr>
+                                <td colspan="5" class="p-4 text-center text-gray-400 bg-white">Belum ada data. Silakan gunakan tombol upload di bagian bawah halaman...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <footer class="bg-white border-t border-gray-200 p-5 shadow-sm mt-10">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Upload Ringkasan Uang Masuk</span>
+                    <span id="file-status" class="text-xs text-gray-500 italic bg-gray-100 px-2 py-1 rounded border-gray-200">Belum ada file terpilih</span>
+                </div>
+
+                <label class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2 px-5 rounded-lg cursor-pointer transition shadow-sm flex items-center gap-2">
+                    Upload File Excel
+                    <input type="file" id="excel-uploader" accept=".xlsx,.xls" class="hidden">
+                </label>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        let rawRows = [];
+
+        function formatRupiah(num) {
+            if (!num || num === 0) return 'Rp 0';
+            return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+        }
+
+        function parseMoney(val) {
+            if (!val) return 0;
+            if (typeof val === 'number') return val;
+            let clean = val.toString().replace(/[^0-9,-]/g, "").replace(",", ".");
+            let res = parseFloat(clean);
+            return isNaN(res)? 0 : res;
+        }
+
+        function parseDateFromString(value) {
+            if (!value) return null;
+            let trimmed = value.trim();
+            let date = new Date(trimmed);
+            if (!isNaN(date)) return date;
+
+            let parts = trimmed.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+            if (parts) {
+                let day = parseInt(parts[1], 10);
+                let month = parseInt(parts[2], 10) - 1;
+                let year = parseInt(parts[3], 10);
+                if (year < 100) year += 2000;
+                date = new Date(year, month, day);
+                return isNaN(date) ? null : date;
+            }
+
+            let shortParts = trimmed.match(/^(\d{1,2})[\/\-](\d{1,2})$/);
+            if (shortParts) {
+                let day = parseInt(shortParts[1], 10);
+                let month = parseInt(shortParts[2], 10) - 1;
+                let year = new Date().getFullYear();
+                date = new Date(year, month, day);
+                return isNaN(date) ? null : date;
+            }
+
+            return null;
+        }
+
+        function buildTableRows(rows) {
+            if (!rows || !rows.length) {
+                return `<tr><td colspan="5" class="p-6 text-center text-gray-400 bg-white">Belum ada data. Silakan gunakan tombol upload di bagian bawah halaman...</td></tr>`;
+            }
+            return rows.map(row => row.rowHtml).join('');
+        }
+
+        function getFilteredRows() {
+            const fromValue = document.getElementById('filterDari').value;
+            const toValue = document.getElementById('filterSampai').value;
+            const fromDate = fromValue ? new Date(fromValue) : null;
+            const toDate = toValue ? new Date(toValue) : null;
+
+            if (!fromDate && !toDate) {
+                return rawRows;
+            }
+
+            return rawRows.filter(row => {
+                const date = parseDateFromString(row.sheetName);
+                if (!date) return true;
+                if (fromDate && date < fromDate) return false;
+                if (toDate && date > toDate) return false;
+                return true;
+            });
+        }
+
+        function applyFilter() {
+            document.getElementById('data-rows').innerHTML = buildTableRows(getFilteredRows());
+        }
+
+        function resetFilter() {
+            document.getElementById('filterDari').value = '';
+            document.getElementById('filterSampai').value = '';
+            applyFilter();
+        }
+
+        // LOAD DARI STORAGE BIAR TABEL + ANGKA GAK ILANG
+        function loadDariStorage(){
+            let data = JSON.parse(localStorage.getItem('kasData'));
+            if(!data || data.masukCash === undefined) return;
+
+            let tunai = data.masukCash || 0;
+            let piutang = data.masukPiutang || 0;
+
+            document.getElementById('card-tunai').innerText = formatRupiah(tunai);
+            document.getElementById('footer-tunai').innerText = formatRupiah(tunai);
+            document.getElementById('akm-tunai').innerText = formatRupiah(tunai);
+
+            document.getElementById('card-piutang').innerText = formatRupiah(piutang);
+            document.getElementById('footer-piutang').innerText = formatRupiah(piutang);
+            document.getElementById('akm-piutang').innerText = formatRupiah(piutang);
+
+            document.getElementById('grand-total').innerText = formatRupiah(tunai + piutang);
+
+            if (data.detailRows && Array.isArray(data.detailRows)) {
+                rawRows = data.detailRows;
+                document.getElementById('data-rows').innerHTML = buildTableRows(rawRows);
+            } else if(data.detail && data.detail.trim() !== ''){
+                document.getElementById('data-rows').innerHTML = data.detail;
+                rawRows = Array.from(document.querySelectorAll('#data-rows tr')).map(tr => ({
+                    sheetName: tr.cells[1] ? tr.cells[1].innerText : '',
+                    rowHtml: tr.outerHTML
+                }));
+            }
+
+            if(data.detail && data.detail.trim() !== ''){
+                document.getElementById('info-hari').innerText = `BERHASIL MEMUAT: ${data.jumlahHari || '?'} HARI / SHEET`;
+                document.getElementById('info-hari').className = 'text-xs bg-green-50 text-green-700 px-3 py-1 rounded font-semibold border-green-200 uppercase tracking-wider';
+            }
+        }
+
+        window.onload = function() {
+            loadDariStorage();
+            document.getElementById('filterDari').addEventListener('change', applyFilter);
+            document.getElementById('filterSampai').addEventListener('change', applyFilter);
+            document.getElementById('applyFilter').addEventListener('click', applyFilter);
+            document.getElementById('resetFilter').addEventListener('click', resetFilter);
+        };
+
+        document.getElementById('excel-uploader').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            document.getElementById('file-status').innerText = file.name;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, {type: 'array'});
+
+                let grandPiutangSum = 0;
+                let grandTunaiSum = 0;
+                let htmlRows = '';
+                let index = 1;
+
+                workbook.SheetNames.forEach(sheetName => {
+                    const worksheet = workbook.Sheets[sheetName];
+                    const sheetData = XLSX.utils.sheet_to_json(worksheet, {header: 1, defval: null});
+
+                    let sheetPiutang = 0;
+                    let sheetTunai = 0;
+
+                    sheetData.forEach(row => {
+                        if (!row) return;
+                        let rowText = row.join(" ");
+
+                        if (rowText.includes("UANG MASUK DARI PIUTANG")) {
+                            sheetPiutang = parseMoney(row[14]) || (parseMoney(row[9]) + parseMoney(row[10]) + parseMoney(row[11]) + parseMoney(row[12]));
+                        }
+                        if (rowText.includes("UANG MASUK PENJUALAN TUNAI")) {
+                            sheetTunai = parseMoney(row[14]) || (parseMoney(row[9]) + parseMoney(row[10]) + parseMoney(row[11]) + parseMoney(row[12]));
+                        }
+                    });
+
+                    let sheetTotalSemua = sheetPiutang + sheetTunai;
+                    grandPiutangSum += sheetPiutang;
+                    grandTunaiSum += sheetTunai;
+
+                    htmlRows += `
+                        <tr class="hover:bg-blue-50/40 transition bg-white">
+                            <td class="p-2 text-center text-gray-400 border-r border-gray-200">${index++}</td>
+                            <td class="p-2 font-semibold text-gray-900 border-r border-gray-200">${sheetName}</td>
+                            <td class="p-2 text-right text-[#2563eb] font-medium border-r border-gray-200">${formatRupiah(sheetPiutang)}</td>
+                            <td class="p-2 text-right text-amber-700 font-medium border-r border-gray-200">${formatRupiah(sheetTunai)}</td>
+                            <td class="p-2 text-right font-bold text-green-700">${formatRupiah(sheetTotalSemua)}</td>
+                        </tr>
+                    `;
+                });
+
+                let grandTotalAll = grandPiutangSum + grandTunaiSum;
+
+                document.getElementById('card-piutang').innerText = formatRupiah(grandPiutangSum);
+                document.getElementById('footer-piutang').innerText = formatRupiah(grandPiutangSum);
+                document.getElementById('card-tunai').innerText = formatRupiah(grandTunaiSum);
+                document.getElementById('footer-tunai').innerText = formatRupiah(grandTunaiSum);
+                document.getElementById('akm-piutang').innerText = formatRupiah(grandPiutangSum);
+                document.getElementById('akm-tunai').innerText = formatRupiah(grandTunaiSum);
+                document.getElementById('grand-total').innerText = formatRupiah(grandTotalAll);
+                document.getElementById('data-rows').innerHTML = htmlRows;
+                document.getElementById('info-hari').innerText = `BERHASIL MEMUAT: ${workbook.SheetNames.length} HARI / SHEET`;
+                document.getElementById('info-hari').className = 'text-xs bg-green-50 text-green-700 px-3 py-1 rounded font-semibold border-green-200 uppercase tracking-wider';
+
+                // SIMPEN SEMUA: ANGKA + TABEL + JUMLAH HARI
+                let dataUntukIndex = {
+                    masukCash: grandTunaiSum,
+                    masukPiutang: grandPiutangSum,
+                    detail: htmlRows,
+                    jumlahHari: workbook.SheetNames.length
+                };
+                localStorage.setItem('kasData', JSON.stringify(dataUntukIndex));
+                localStorage.setItem('masukCash', grandTunaiSum);
+                localStorage.setItem('masukPiutang', grandPiutangSum);
+                localStorage.setItem('totalPemasukan', grandTotalAll);
+            };
+            reader.readAsArrayBuffer(file);
+        });
+    </script>
+</body>
+</html>

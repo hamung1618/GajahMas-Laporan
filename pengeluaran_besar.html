@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GAJAH MAS - Pengeluaran Kas Besar</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js">
+    </script>
+
+    <style>
+        /* ===== GLOBAL ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0a1e3d;
+            --primary-light: #142d54;
+            --bg-body: #eef1f5;
+            --bg-sidebar: #0a1e3d;
+            --sidebar-width: 220px;
+            --header-height: 50px;
+            --card-bg: #ffffff;
+            --border: #d0d7e2;
+            --text-dark: #1a1a2e;
+            --text-muted: #7a7a9a;
+            --radius: 6px;
+            --font: 'Segoe UI', 'Times New Roman', Times, serif;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        html,
+        body {
+            font-family: var(--font);
+            background: var(--bg-body);
+            height: 100%;
+            color: var(--text-dark);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 240px;
+            height: 100%;
+            background: #1e3a8a;
+            color: #fff;
+            padding: 0 0 14px 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar .brand {
+            padding: 24px 16px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            text-align: center;
+        }
+        .sidebar .brand h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+        }
+        .sidebar .brand small {
+            font-size: 12px;
+            opacity: 0.75;
+            display: block;
+            color: #cbd5e1;
+        }
+
+        .sidebar .menu {
+            flex: 1;
+            padding: 8px 0;
+        }
+        .sidebar .menu .menu-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            opacity: 0.75;
+            padding: 10px 16px 8px;
+            font-weight: 600;
+            color: #cbd5e1;
+            cursor: default;
+        }
+        .sidebar .menu a {
+            display: block;
+            padding: 12px 16px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            border-left: 4px solid transparent;
+            transition: background .2s, color .2s, border-color .2s;
+        }
+        .sidebar .menu a:hover {
+            background: #1f40af;
+            color: #fff;
+        }
+        .sidebar .menu a.active {
+            background: #2563eb;
+            border-left-color: #93c5fd;
+            color: #fff;
+        }
+
+        .sidebar-footer {
+            padding: 10px 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            font-size: 11px;
+            opacity: 0.75;
+            text-align: center;
+            color: #cbd5e1;
+        }
+
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-header {
+            height: var(--header-height);
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .top-header .left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .top-header .left .hamburger {
+            display: none;
+            font-size: 18px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: var(--primary);
+        }
+        .top-header .left h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        .top-header .right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 13px;
+            color: #555;
+        }
+        .top-header .right .user {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .page-content {
+            padding: 18px 24px 16px 24px;
+            flex: 1;
+        }
+
+        /* ===== NOTIF ===== */
+        .notif {
+            padding: 10px 16px;
+            border-radius: var(--radius);
+            margin-bottom: 14px;
+            font-weight: 600;
+            display: none;
+            font-size: 13px;
+        }
+        .notif.success {
+            display: block;
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .notif.error {
+            display: block;
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .notif.info {
+            display: block;
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        /* ===== CARDS ===== */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .card {
+            background: var(--card-bg);
+            padding: 14px 18px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+        .card .label {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .card .value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 2px;
+        }
+        .card .value.green {
+            color: #0d6b32;
+        }
+        .card .value.red {
+            color: #a02020;
+        }
+        .card .value.orange {
+            color: #b8780a;
+        }
+        .card .value.blue {
+            color: #0a4b7a;
+        }
+
+        /* ===== FILTER BAR ===== */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            background: #fff;
+            padding: 10px 16px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            margin: 8px 0 14px 0;
+            align-items: center;
+        }
+        .filter-bar label {
+            font-weight: 600;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .filter-bar input,
+        .filter-bar select {
+            padding: 5px 10px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: inherit;
+            background: #fff;
+        }
+        .filter-bar input[type="date"] {
+            min-width: 140px;
+        }
+        .filter-bar .btn-apply {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 5px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            transition: background 0.2s;
+        }
+        .filter-bar .btn-apply:hover {
+            background: var(--primary-light);
+        }
+        .filter-bar .btn-reset {
+            background: #6c757d;
+            color: #fff;
+            border: none;
+            padding: 5px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            transition: background 0.2s;
+        }
+        .filter-bar .btn-reset:hover {
+            background: #5a6268;
+        }
+
+        /* ===== TABLE ===== */
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 18px 0 10px 0;
+            padding-bottom: 4px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: #fff;
+            box-shadow: var(--shadow);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        table thead {
+            background: var(--primary);
+            color: #fff;
+        }
+        table th {
+            padding: 8px 10px;
+            text-align: left;
+            font-weight: 600;
+            white-space: nowrap;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        table td {
+            padding: 7px 10px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            font-size: 12px;
+        }
+        table tbody tr:hover {
+            background: #f5f7fa;
+        }
+        table .total-row {
+            background: #e8eaf6;
+            font-weight: 700;
+        }
+        table .total-row td {
+            border-top: 2px solid var(--primary);
+        }
+
+        .text-right {
+            text-align: right;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .text-muted {
+            color: var(--text-muted);
+        }
+        .negative {
+            color: #a02020;
+        }
+        .positive {
+            color: #0d6b32;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        .badge-debet {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-credit {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* ===== UPLOAD ===== */
+        .upload-section {
+            background: #fff;
+            padding: 12px 18px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            margin-top: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 16px;
+        }
+        .upload-section label {
+            font-weight: 600;
+            font-size: 12px;
+            color: var(--primary);
+        }
+        .upload-section input[type="file"] {
+            font-size: 12px;
+            padding: 3px;
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            background: #fff;
+        }
+        .upload-section .btn-upload {
+            background: #0a7c7c;
+            color: #fff;
+            border: none;
+            padding: 5px 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            transition: background 0.2s;
+        }
+        .upload-section .btn-upload:hover {
+            background: #065e5e;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 11px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            padding-top: 12px;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 999;
+        }
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .top-header .left .hamburger {
+                display: block;
+            }
+        }
+        @media (max-width: 768px) {
+            .page-content {
+                padding: 12px 14px;
+            }
+            .card-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .upload-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            table {
+                font-size: 11px;
+            }
+            table th,
+            table td {
+                padding: 4px 6px;
+            }
+        }
+        @media (max-width: 480px) {
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <h1>GAJAH MAS</h1>
+            <small>Financial Dashboard</small>
+        </div>
+        <nav class="menu">
+            <div class="menu-label">Menu</div>
+            <a class="active" href="index.html">
+                <i class="fas fa-chart-pie"></i> Dashboard
+            </a>
+            <a class="active" href="pengeluaran_besar.html">Pengeluaran Besar</a>
+
+            <a href="pengeluaran_kecil.html">
+                <i class="fas fa-arrow-down"></i> Pengeluaran Kecil
+            </a>
+            <div class="menu-label" style="margin-top:12px;">Data</div>
+            <a onclick="hapusSemuaData()" style="color:#d47a7a;">
+                <i class="fas fa-trash"></i> Hapus Semua
+            </a>
+
+        </nav>
+        <div class="sidebar-footer">CV GAJAH MAS &bull; v1.0</div>
+    </aside>
+
+    <!-- ===== MAIN ===== -->
+    <div class="main-content">
+
+        <header class="top-header">
+            <div class="left">
+                <button class="hamburger" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h2>Pengeluaran Kas Besar</h2>
+            </div>
+            <div class="right">
+                <span id="headerInfo">Periode: Juni 2024 - Juni 2026</span>
+                <div class="user"><i class="fas fa-user-circle"></i><span>Admin</span></div>
+            </div>
+        </header>
+
+        <div class="page-content">
+
+            <div id="notif" class="notif"></div>
+
+            <!-- ===== CARDS ===== -->
+            <div class="card-grid" id="cards">
+                <div class="card">
+                    <div class="label"><i class="fas fa-database"></i> Saldo Awal</div>
+                    <div class="value" id="saldoAwal">Rp 0</div>
+                </div>
+                <div class="card">
+                    <div class="label"><i class="fas fa-arrow-down" style="color:#0d6b32;"></i> Total Debet Masuk</div>
+                    <div class="value green" id="totalDebet">Rp 0</div>
+                </div>
+                <div class="card">
+                    <div class="label"><i class="fas fa-arrow-up" style="color:#a02020;"></i> Total Credit Keluar</div>
+                    <div class="value red" id="totalCredit">Rp 0</div>
+                </div>
+                <div class="card">
+                    <div class="label"><i class="fas fa-building-columns" style="color:#0a4b7a;"></i> Total Setor BCA</div>
+                    <div class="value blue" id="totalSetorBca">Rp 0</div>
+                </div>
+                <div class="card">
+                    <div class="label"><i class="fas fa-calculator"></i> Saldo Akhir</div>
+                    <div class="value blue" id="saldoAkhir">Rp 0</div>
+                </div>
+            </div>
+
+            <!-- ===== FILTER ===== -->
+            <div class="filter-bar">
+                <label><i class="fas fa-calendar-alt"></i> Dari Tanggal</label>
+                <input type="date" id="filterTglAwal">
+                <label>Sampai Tanggal</label>
+                <input type="date" id="filterTglAkhir">
+                <button class="btn-apply" onclick="renderData()"><i class="fas fa-filter"></i> Terapkan</button>
+                <button class="btn-reset" onclick="resetFilter()"><i class="fas fa-undo"></i> Reset</button>
+            </div>
+
+            <!-- ===== TABLE ===== -->
+            <div class="section-title">📋 DATA PENGELUARAN KAS BESAR</div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Tanggal</th>
+                            <th>Keterangan</th>
+                            <th class="text-right">Debet (Rp)</th>
+                            <th class="text-right">Credit (Rp)</th>
+                            <th class="text-right">Saldo (Rp)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td colspan="6" style="text-align:center;padding:30px;color:#888;">
+                                <i class="fas fa-spinner fa-spin"></i> Upload data atau gunakan data default
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="margin-top:6px;font-size:12px;color:var(--text-muted);">
+                Total Transaksi: <span id="totalRow">0</span> record
+            </div>
+
+            <!-- ===== UPLOAD ===== -->
+            <div class="upload-section">
+                <label><i class="fas fa-file-excel"></i> Upload Data Excel</label>
+                <input type="file" id="fileUpload" accept=".xlsx,.xls">
+                <button class="btn-upload" onclick="uploadExcel()"><i class="fas fa-upload"></i> Upload</button>
+                <span style="font-size:11px;color:var(--text-muted);">| Format: sheet "Buku Besar"</span>
+            </div>
+
+            <div class="copyright">&copy; 2026 CV GAJAH MAS &mdash; Laporan Pengeluaran Kas Besar</div>
+
+        </div><!-- end page-content -->
+    </div><!-- end main-content -->
+
+    <!-- ================================================================
+    JAVASCRIPT
+    ================================================================ -->
+    <script>
+        // ================================================================
+        // DATA DEFAULT (dari file Excel)
+        // ================================================================
+        let dataTransaksi = [
+            { tanggal: '29/05/2024', keterangan: 'Saldo Rontalan', debet: 11929868, credit: 0, saldo: 11929868 },
+            { tanggal: '29/05/2024', keterangan: 'Tagihan & Penjualan', debet: 24119476, credit: 0, saldo: 36049344 },
+            { tanggal: '30/05/2024', keterangan: 'Tagihan & Penjualan', debet: 23097220, credit: 0, saldo: 59146564 },
+            { tanggal: '01/06/2024', keterangan: 'Gaji Karyawan', debet: 0, credit: 30000000, saldo: 29146564 },
+            { tanggal: '02/06/2024', keterangan: 'Tagihan & Penjualan', debet: 17163726, credit: 0, saldo: 46310290 },
+            { tanggal: '03/06/2024', keterangan: 'Modal Kas Kecil', debet: 0, credit: 1000000, saldo: 45310290 },
+            { tanggal: '04/06/2024', keterangan: 'Tagihan & Penjualan', debet: 14077864, credit: 0, saldo: 59388154 },
+            { tanggal: '09/06/2024', keterangan: 'Tagihan & Penjualan', debet: 13834585, credit: 0, saldo: 73222739 },
+            { tanggal: '05/06/2024', keterangan: 'SETOR BCA (MINYAK & RUPA)', debet: 0, credit: 80550257, saldo: -7327518 },
+            // Tambahan dari Buku Besar
+            { tanggal: '01/06/2024', keterangan: 'Saldo Pindahan', debet: 60611359, credit: 0, saldo: 60611359 },
+            { tanggal: '01/06/2024', keterangan: 'SETOR BCA (MINYAK & RUPA)', debet: 0, credit: 60741974, saldo: -130615 },
+            { tanggal: '01/06/2024', keterangan: 'Tagihan & Penjualan', debet: 24154024, credit: 0, saldo: 24023409 },
+            { tanggal: '01/06/2024', keterangan: 'BAYAR BELOBAT DI BAU (SALESMAN)', debet: 0, credit: 1000000,
+            saldo: 23023409 },
+            { tanggal: '02/06/2024', keterangan: 'Tagihan & Penjualan', debet: 14910340, credit: 0, saldo: 37933749 },
+            { tanggal: '02/06/2024', keterangan: 'KASBON Anom', debet: 0, credit: 200000, saldo: 37733749 },
+            { tanggal: '03/06/2024', keterangan: 'Tagihan & Penjualan', debet: 24810578, credit: 0, saldo: 62544327 },
+            { tanggal: '03/06/2024', keterangan: 'Lain Wajibkan Belanja No 2024', debet: 0, credit: 1514500,
+            saldo: 61029827 },
+            { tanggal: '04/06/2024', keterangan: 'SETOR BCA (MINYAK & RUPA)', debet: 0, credit: 60741974, saldo: 287853 },
+            { tanggal: '04/06/2024', keterangan: 'Tagihan & Penjualan', debet: 17163726, credit: 0, saldo: 17451579 },
+            { tanggal: '04/06/2024', keterangan: 'Modal Kas Kecil', debet: 0, credit: 1000000, saldo: 16451579 },
+            { tanggal: '05/06/2024', keterangan: 'Tagihan & Penjualan', debet: 14077864, credit: 0, saldo: 30529443 },
+            { tanggal: '09/06/2024', keterangan: 'Tagihan & Penjualan', debet: 13834585, credit: 0, saldo: 44364028 },
+            { tanggal: '09/06/2024', keterangan: 'SETOR BCA (MINYAK & RUPA)', debet: 0, credit: 80550257,
+            saldo: -36186229 },
+            // Dari Halaman 1
+            { tanggal: '15/06/2024', keterangan: 'Saldo Pindahan', debet: 22569800, credit: 0, saldo: 22569800 },
+            { tanggal: '16/06/2024', keterangan: 'Karbon PDI1 (Pot 2 X)', debet: 0, credit: 1000000, saldo: 21569800 },
+            { tanggal: '16/06/2024', keterangan: 'Tahanan & Penjualan', debet: 10968200, credit: 0, saldo: 32538000 },
+            { tanggal: '17/06/2024', keterangan: 'Modal Kas Kecil', debet: 0, credit: 5000000, saldo: 27538000 },
+            { tanggal: '17/06/2024', keterangan: 'Tahanan & Penjualan', debet: 26937064, credit: 0, saldo: 54475064 },
+            { tanggal: '18/06/2024', keterangan: 'SETOR BCA (MINYAK & RUPA)', debet: 0, credit: 66072215,
+            saldo: -11597151 },
+            { tanggal: '18/06/2024', keterangan: 'Tahanan & Penjualan', debet: 19683073, credit: 0, saldo: 8085922 },
+        ];
+
+        let filteredData = [];
+
+        // ================================================================
+        // LOAD & SAVE (localStorage)
+        // ================================================================
+        function loadData() {
+            try {
+                const saved = localStorage.getItem('gajahmas_pengeluaranBesar');
+                if (saved) {
+                    dataTransaksi = JSON.parse(saved);
+                }
+            } catch (e) { console.warn('Load error:', e); }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem('gajahmas_pengeluaranBesar', JSON.stringify(dataTransaksi));
+            } catch (e) { console.warn('Save error:', e); }
+        }
+
+        // ================================================================
+        // SIDEBAR
+        // ================================================================
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        }
+
+        // ================================================================
+        // UPLOAD EXCEL
+        // ================================================================
+        function uploadExcel() {
+            const fileInput = document.getElementById('fileUpload');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                showNotif('Pilih file Excel terlebih dahulu!', 'error');
+                return;
+            }
+
+            showNotif('⏳ Membaca file ' + file.name + '...', 'info');
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const raw = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(raw, { type: 'array' });
+
+                    // Cari sheet "Buku Besar" atau sheet pertama
+                    let sheetName = workbook.SheetNames.find(n => n.includes('Buku') || n.includes('besar'));
+                    if (!sheetName) sheetName = workbook.SheetNames[0];
+
+                    const sheet = workbook.Sheets[sheetName];
+                    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+
+                    // Cari baris header
+                    let headerRow = -1;
+                    for (let i = 0; i < Math.min(rows.length, 10); i++) {
+                        const row = rows[i];
+                        if (row.some(c => String(c).toUpperCase().includes('TANGGAL')) &&
+                            row.some(c => String(c).toUpperCase().includes('DEBET'))) {
+                            headerRow = i;
+                            break;
+                        }
+                    }
+
+                    if (headerRow === -1) {
+                        showNotif('❌ Format file tidak sesuai. Cari sheet "Buku Besar" dengan kolom Tanggal, Debet, Credit.', 'error');
+                        return;
+                    }
+
+                    const newData = [];
+                    for (let i = headerRow + 1; i < rows.length; i++) {
+                        const row = rows[i];
+                        const tanggal = String(row[0] || '').trim();
+                        const keterangan = String(row[1] || '').trim();
+                        const debet = Math.abs(parseFloat(row[2]) || 0);
+                        const credit = Math.abs(parseFloat(row[3]) || 0);
+                        const saldo = parseFloat(row[4]) || (debet - credit);
+
+                        if (tanggal && tanggal !== '' && tanggal !== 'TOTAL') {
+                            newData.push({
+                                tanggal: tanggal,
+                                keterangan: keterangan || '-',
+                                debet: debet,
+                                credit: credit,
+                                saldo: saldo
+                            });
+                        }
+                    }
+
+                    if (newData.length === 0) {
+                        showNotif('⚠️ Tidak ada data terbaca. Pastikan format kolom: Tanggal | Keterangan | Debet | Credit | Saldo', 'error');
+                        return;
+                    }
+
+                    dataTransaksi = newData;
+                    saveData();
+                    renderData();
+                    showNotif('✅ ' + newData.length + ' record berhasil diupload!', 'success');
+                    fileInput.value = '';
+
+                } catch (err) {
+                    showNotif('❌ Gagal baca file: ' + err.message, 'error');
+                    console.error(err);
+                }
+            };
+            reader.onerror = function() {
+                showNotif('❌ Gagal membaca file!', 'error');
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // ================================================================
+        // RENDER DATA
+        // ================================================================
+        function renderData() {
+            const tbody = document.getElementById('tableBody');
+
+            // Filter
+            const tglAwal = document.getElementById('filterTglAwal').value;
+            const tglAkhir = document.getElementById('filterTglAkhir').value;
+
+            filteredData = [...dataTransaksi];
+
+            if (tglAwal) {
+                filteredData = filteredData.filter(d => {
+                    const parts = d.tanggal.split('/');
+                    const tgl = parts[2] + '-' + parts[1] + '-' + parts[0];
+                    return tgl >= tglAwal;
+                });
+            }
+            if (tglAkhir) {
+                filteredData = filteredData.filter(d => {
+                    const parts = d.tanggal.split('/');
+                    const tgl = parts[2] + '-' + parts[1] + '-' + parts[0];
+                    return tgl <= tglAkhir;
+                });
+            }
+
+            // Urutkan berdasarkan tanggal
+            filteredData.sort((a, b) => {
+                const aParts = a.tanggal.split('/');
+                const bParts = b.tanggal.split('/');
+                const aDate = aParts[2] + aParts[1] + aParts[0];
+                const bDate = bParts[2] + bParts[1] + bParts[0];
+                return aDate.localeCompare(bDate);
+            });
+
+            // Kalkulasi Cards
+            const totalDebet = filteredData.reduce((s, d) => s + d.debet, 0);
+            const totalCredit = filteredData.reduce((s, d) => s + d.credit, 0);
+            const totalSetorBca = filteredData
+                .filter(d => String(d.keterangan || '').toUpperCase().includes('SETOR BCA'))
+                .reduce((s, d) => s + (Number(d.credit) || 0), 0);
+            const saldoAwal = filteredData.length > 0 ? filteredData[0].saldo - filteredData[0].debet + filteredData[0]
+                .credit : 0;
+            const saldoAkhir = filteredData.length > 0 ? filteredData[filteredData.length - 1].saldo : 0;
+
+            document.getElementById('saldoAwal').textContent = formatRupiah(saldoAwal);
+            document.getElementById('totalDebet').textContent = formatRupiah(totalDebet);
+            document.getElementById('totalCredit').textContent = formatRupiah(totalCredit);
+            document.getElementById('totalSetorBca').textContent = formatRupiah(totalSetorBca);
+            document.getElementById('saldoAkhir').textContent = formatRupiah(saldoAkhir);
+            document.getElementById('totalRow').textContent = filteredData.length;
+
+            if (filteredData.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="6" style="text-align:center;padding:20px;color:#888;">Tidak ada data.</td></tr>`;
+                return;
+            }
+
+            let html = '';
+            let runningSaldo = 0;
+            filteredData.forEach((row, i) => {
+                // Hitung saldo berjalan jika tidak ada saldo di data
+                if (row.saldo === 0 && row.debet === 0 && row.credit === 0) {
+                    runningSaldo += row.debet - row.credit;
+                } else {
+                    runningSaldo = row.saldo;
+                }
+
+                const isNegative = runningSaldo < 0;
+                html += `<tr>
+                            <td>${i+1}</td>
+                            <td>${row.tanggal || '-'}</td>
+                            <td>${row.keterangan || '-'}</td>
+                            <td class="text-right">${row.debet > 0 ? formatRupiah(row.debet) : '-'}</td>
+                            <td class="text-right">${row.credit > 0 ? formatRupiah(row.credit) : '-'}</td>
+                            <td class="text-right ${isNegative ? 'negative' : 'positive'}">${formatRupiah(runningSaldo)}</td>
+                        </tr>`;
+            });
+
+            // Baris Total
+            html += `<tr class="total-row">
+                        <td colspan="3" class="text-right">TOTAL</td>
+                        <td class="text-right">${formatRupiah(totalDebet)}</td>
+                        <td class="text-right">${formatRupiah(totalCredit)}</td>
+                        <td class="text-right ${saldoAkhir < 0 ? 'negative' : 'positive'}">${formatRupiah(saldoAkhir)}</td>
+                    </tr>`;
+
+            tbody.innerHTML = html;
+        }
+
+        // ================================================================
+        // FILTER RESET
+        // ================================================================
+        function resetFilter() {
+            document.getElementById('filterTglAwal').value = '';
+            document.getElementById('filterTglAkhir').value = '';
+            renderData();
+        }
+
+        // ================================================================
+        // HAPUS SEMUA
+        // ================================================================
+        function hapusSemuaData() {
+            if (!confirm('Hapus semua data yang tersimpan?')) return;
+            dataTransaksi = [];
+            saveData();
+            renderData();
+            showNotif('Semua data dihapus.', 'info');
+        }
+
+        // ================================================================
+        // NOTIF
+        // ================================================================
+        function showNotif(msg, type = 'info') {
+            const el = document.getElementById('notif');
+            el.textContent = msg;
+            el.className = 'notif ' + type;
+            setTimeout(() => el.className = 'notif', 5000);
+        }
+
+        // ================================================================
+        // FORMATTER
+        // ================================================================
+        function formatRupiah(val) {
+            if (isNaN(val) || val === 0) return 'Rp 0';
+            return 'Rp ' + Math.round(val).toLocaleString('id-ID');
+        }
+
+        // ================================================================
+        // INIT
+        // ================================================================
+        loadData();
+        renderData();
+    </script>
+
+</body>
+</html>
+

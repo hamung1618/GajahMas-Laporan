@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Total Pengeluaran - GAJAH MAS</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+    html,body{height:100%}
+    body{background:#f8fafc;color:#1e293b;font-size:13px;display:flex}
+
+    .sidebar{width:180px;background:#1e3a8a;color:#fff;min-height:100vh;padding:16px 0;position:sticky;top:0;flex-shrink:0}
+    .sidebar h2{font-size:14px;padding:0 16px 16px;border-bottom:1px solid #334155;margin-bottom:16px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+
+    .menu a{display:block;padding:12px 16px;color:#cbd5e1;text-decoration:none;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;transition:background .2s,color .2s}
+    .menu a.subitem{padding-left:30px;font-size:11px;letter-spacing:0.4px}
+    .menu a:hover{background:#334155;color:#fff}
+    .menu a.active{background:#2563eb;color:#fff;border-left:4px solid #60a5fa}
+    .menu-label{display:block;padding:12px 16px;color:#cbd5e1;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;opacity:.75;cursor:default}
+
+    .container{flex:1;padding:16px;display:flex;flex-direction:column}
+    .header{background:#1e40af;color:#fff;padding:12px 18px;border-radius:6px;margin-bottom:16px}
+    .header h1{font-size:16px;font-weight:600}
+
+    .card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,0.08);margin-bottom:12px}
+    .card h3{font-size:12px;color:#1e40af;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px}
+
+    .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #e5e7eb;font-size:12px}
+    .row:last-child{border-bottom:none}
+    .row.total{font-weight:800;color:#15803d;border-top:2px solid #bbf7d0;padding-top:10px;margin-top:4px}
+    .angka{font-weight:700;min-width:120px;text-align:right}
+
+    .note{font-size:11px;color:#64748b;margin-top:8px;font-style:italic}
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>GAJAH MAS</h2>
+    <div class="menu">
+      <a href="index.html">KAS</a>
+      <a href="pemasukan.html">PEMASUKAN</a>
+
+      <div class="menu-label" style="margin-top:6px;">PENGELUARAN</div>
+      <a href="pengeluaran_kecil.html" class="subitem">PENGELUARAN KAS KECIL</a>
+      <a href="pengeluaran_besar.html" class="subitem">PENGELUARAN KAS BESAR</a>
+      <a href="pengeluaran_total.html" class="active">TOTAL PENGELUARAN</a>
+
+      <div class="menu-label" style="margin-top:6px;">PENJUALAN</div>
+      <a href="penjualan-ringkasan.html" class="subitem">RINCIAN</a>
+      <a href="penjualan-data.html" class="subitem">DATA TABEL</a>
+
+      <a href="hutang.html">HUTANG DAGANG</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="header">
+      <h1>Total Pengeluaran <span id="bulanTahun"></span></h1>
+    </div>
+
+    <div class="card">
+      <h3>Ringkasan</h3>
+      <div class="row"><span>Pengeluaran Kas Besar</span><span class="angka" id="totalKasBesar">Rp 0</span></div>
+      <div class="row"><span>Pengeluaran Kas Kecil/Harian</span><span class="angka" id="totalKasKecil">Rp 0</span></div>
+      <div class="row total"><span>TOTAL PENGELUARAN (Besar + Kecil)</span><span class="angka" id="totalPengeluaran">Rp 0</span></div>
+      <div class="note">Catatan: data dibaca dari localStorage (key: <b>totalKasBesar</b> dan <b>totalKasKecil</b>).</div>
+    </div>
+  </div>
+
+  <script>
+    function formatRupiah(angka){
+      return 'Rp ' + Number(angka||0).toLocaleString('id-ID');
+    }
+
+    function loadTotals(){
+      // Kas kecil sudah tersimpan langsung dari pengeluaran_kecil.html
+      const totalKK = Number(localStorage.getItem('totalKasKecil')) || 0;
+
+      // Kas besar: kemungkinan belum disimpan sebagai totalKasBesar.
+      // Fallback: baca data dari key pengeluaran_besar.html (gajahmas_pengeluaranBesar) lalu jumlahkan credit (keluar).
+      let totalKB = Number(localStorage.getItem('totalKasBesar'));
+      if (!Number.isFinite(totalKB) || !totalKB) {
+        try {
+          const raw = localStorage.getItem('gajahmas_pengeluaranBesar');
+          const rows = raw ? JSON.parse(raw) : [];
+          if (Array.isArray(rows) && rows.length) {
+            totalKB = rows.reduce((sum, r) => sum + (Number(r?.credit) || 0), 0);
+          } else {
+            totalKB = 0;
+          }
+        } catch (e) {
+          console.warn('Gagal baca localStorage gajahmas_pengeluaranBesar:', e);
+          totalKB = 0;
+        }
+      }
+
+
+      const totalPengeluaran = totalKB + totalKK;
+
+      document.getElementById('totalKasBesar').textContent = formatRupiah(totalKB);
+      document.getElementById('totalKasKecil').textContent = formatRupiah(totalKK);
+      document.getElementById('totalPengeluaran').textContent = formatRupiah(totalPengeluaran);
+    }
+
+
+    function setBulanTahun(){
+      const bulan = new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      document.getElementById('bulanTahun').textContent = '(' + bulan + ')';
+    }
+
+    setBulanTahun();
+    loadTotals();
+  </script>
+</body>
+</html>
+
